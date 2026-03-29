@@ -501,6 +501,9 @@ const simpleHash = str => {
 // ─── APP ──────────────────────────────────────────────────────────────────────
 // 로컬스토리지 세션 키
 const SESSION_KEY = "workend_session";
+
+const LOGO_URL = "data:image/png;base64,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";
+
 // 임시저장 목록 키 (여러 개 저장)
 const DRAFTS_KEY  = "workend_drafts";
 
@@ -803,6 +806,15 @@ export default function App() {
       }
 
       // 일반 username/pw 세션 복원 (새로고침 대응)
+      // sessionStorage에 'refreshed' 플래그가 있으면 새로고침 → 세션 복원
+      // 없으면 최초 접속(탭 새로 열기) → 로그인 화면
+      const isRefresh = sessionStorage.getItem("workend_refreshed");
+      if (!isRefresh) {
+        // 최초 접속: 로그인 화면으로
+        sessionStorage.setItem("workend_refreshed", "1");
+        setScreen("login"); setLoading(false); return;
+      }
+      // 새로고침: 세션 복원 시도
       try {
         const raw = localStorage.getItem(SESSION_KEY);
         if (!raw) { setScreen("login"); setLoading(false); return; }
@@ -1046,9 +1058,10 @@ export default function App() {
     setScreen("login"); setProjects([]); setActive(null);
     setLoginName(""); setCurrentAccount(null); setCurrentUser(null);
     setOnData({}); setOnStep(0); setActiveDraftId(null);
-    setDrafts([]); // 로그아웃 시 화면에서 초안 제거 (localStorage는 유지)
+    setDrafts([]);
     unsubscribeRealtimeDraft();
     try { localStorage.removeItem(SESSION_KEY); } catch {}
+    try { sessionStorage.removeItem("workend_refreshed"); } catch {} // 로그아웃 후 재접속 시 로그인 화면
     notify("로그아웃 되었습니다.");
   };
   const handleCreateProject = async (data) => {
@@ -1223,7 +1236,34 @@ export default function App() {
   const handleAddProcedure = async (project, name) => {
     try {
       const created = await sbAddProcedure({ projectId: project.id, name: name || "새 단계", icon: "📌", color: "#6366f1", orderIndex: project.procedures.length });
-      syncProject({ ...project, procedures: [...project.procedures, { id: created.id, name: created.name, icon: created.icon, color: created.color, tasks: [] }] });
+      const newProc = { id: created.id, name: created.name, icon: created.icon, color: created.color, tasks: [] };
+      const allProcs = [...project.procedures, newProc];
+      const updatedProject = { ...project, procedures: allProcs };
+
+      // flowGraph에도 새 노드 자동 추가
+      const currentGraph = project.flowGraph || { nodes: [], edges: [] };
+      const NODE_W = 120, NODE_H = 50;
+      let newGraph;
+      if (currentGraph.nodes.length > 0) {
+        // 기존 노드 오른쪽에 배치
+        const maxX = Math.max(...currentGraph.nodes.map(n => (n.x || 0) + NODE_W));
+        const avgY = currentGraph.nodes.reduce((sum, n) => sum + (n.y || 80), 0) / currentGraph.nodes.length;
+        const newNode = { id: "auto_" + created.id, procId: created.id, x: maxX + 50, y: Math.round(avgY) };
+        newGraph = { nodes: [...currentGraph.nodes, newNode], edges: currentGraph.edges };
+      } else if (allProcs.length > 1) {
+        // 기존에 자동생성(저장 안 됨) 상태였으면 전체를 DB에 처음 저장
+        newGraph = {
+          nodes: allProcs.map((p, i) => ({ id: "auto_" + p.id, procId: p.id, x: 40 + i * (NODE_W + 50), y: 80 })),
+          edges: allProcs.slice(0, -1).map((p, i) => ({ id: "ae_" + i, from: "auto_" + p.id, to: "auto_" + allProcs[i+1].id })),
+        };
+      } else {
+        // 첫 번째 단계
+        newGraph = { nodes: [{ id: "auto_" + created.id, procId: created.id, x: 40, y: 80 }], edges: [] };
+      }
+
+      await supabase.from("projects").update({ flow_graph: newGraph }).eq("id", project.id);
+      updatedProject.flowGraph = newGraph;
+      syncProject(updatedProject);
       notify("단계가 추가되었습니다.");
     } catch (e) { notify("단계 추가 실패: " + e.message, "err"); }
   };
@@ -1236,7 +1276,25 @@ export default function App() {
   const handleDeleteProcedure = async (project, procId) => {
     try {
       await sbDeleteProcedure(procId);
-      syncProject({ ...project, procedures: project.procedures.filter(p => p.id !== procId) });
+      const updatedProject = { ...project, procedures: project.procedures.filter(p => p.id !== procId) };
+
+      // flowGraph에서도 해당 노드 + 연결된 엣지 제거
+      const currentGraph = project.flowGraph || { nodes: [], edges: [] };
+      if (currentGraph.nodes.length > 0) {
+        const removedNodeIds = currentGraph.nodes
+          .filter(n => n.procId === procId)
+          .map(n => n.id);
+        if (removedNodeIds.length > 0) {
+          const newGraph = {
+            nodes: currentGraph.nodes.filter(n => n.procId !== procId),
+            edges: currentGraph.edges.filter(e => !removedNodeIds.includes(e.from) && !removedNodeIds.includes(e.to)),
+          };
+          await supabase.from("projects").update({ flow_graph: newGraph }).eq("id", project.id);
+          updatedProject.flowGraph = newGraph;
+        }
+      }
+
+      syncProject(updatedProject);
       notify("단계가 삭제되었습니다.");
     } catch (e) { notify("삭제 실패: " + e.message, "err"); }
   };
@@ -1264,7 +1322,7 @@ export default function App() {
       <GlobalStyle dark={dark} />
       <div style={{ minHeight: "100vh", background: T.bg, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'Pretendard','Apple SD Gothic Neo',sans-serif" }}>
         <div style={{ textAlign: "center" }}>
-          <div style={{ width: 44, height: 44, background: `linear-gradient(135deg,${T.accent},${T.accentSub})`, borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, margin: "0 auto 16px" }}>🚀</div>
+          <img src={LOGO_URL} alt="Workend" style={{ width:44, height:44, objectFit:"contain", margin:"0 auto 16px", display:"block" }} />
           <p style={{ color: T.textSub, fontSize: 14, fontWeight: 600 }}>Workend</p>
           <p style={{ color: T.textMuted, fontSize: 12, marginTop: 6 }}>{screen === "loading" ? "세션 복원 중..." : "로딩 중..."}</p>
         </div>
@@ -1274,7 +1332,7 @@ export default function App() {
   if (screen === "creating") return (
     <div style={{ minHeight: "100vh", background: T.bg, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'Pretendard','Apple SD Gothic Neo',sans-serif" }}>
       <div style={{ textAlign: "center", padding: 40 }}>
-        <div style={{ width: 60, height: 60, background: `linear-gradient(135deg,${T.accent},${T.accentSub})`, borderRadius: 16, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 28, margin: "0 auto 20px", animation: "pulse 1.5s ease-in-out infinite" }}>🚀</div>
+        <img src={LOGO_URL} alt="Workend" style={{ width:60, height:60, objectFit:"contain", margin:"0 auto 20px", display:"block", animation:"pulse 1.5s ease-in-out infinite" }} />
         <h2 style={{ color: T.text, fontSize: 20, fontWeight: 800, marginBottom: 8 }}>프로젝트 생성 중...</h2>
         <p style={{ color: T.textSub, fontSize: 13, marginBottom: 4 }}>팀장이 프로젝트를 생성하고 있습니다.</p>
         <p style={{ color: T.textMuted, fontSize: 12 }}>잠시 후 자동으로 프로젝트에 참가됩니다.</p>
@@ -1363,7 +1421,7 @@ export default function App() {
       onDeleteProject={() => handleDeleteProject(active.id)}
       onRegenCode={() => handleRegenCode(active.id)}
       onTaskChange={(procId, taskId, ch) => handleTaskChange(active, procId, taskId, ch)}
-      onAddTask={(procId, title) => handleAddTask(active, procId, title)}
+      onAddTask={(procId, title, memberId) => handleAddTask(active, procId, title, memberId)}
       onDeleteTask={(procId, taskId) => handleDeleteTask(active, procId, taskId)}
       onAddProcedure={name => handleAddProcedure(active, name)}
       onUpdateProcedure={(procId, upd) => handleUpdateProcedure(active, procId, upd)}
@@ -1673,7 +1731,7 @@ function LoginScreen({ T, dark, setDark, onLogin, onSignup, globalLoading = fals
     <div style={{ minHeight: "100vh", background: T.bg, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'Pretendard','Apple SD Gothic Neo',sans-serif" }}>
       <div style={{ position: "absolute", top: 20, right: 20 }}><ThemeToggle T={T} dark={dark} setDark={setDark} /></div>
       <div style={{ width: 420, padding: "44px 40px", background: T.surface, borderRadius: 24, border: `1px solid ${T.border}`, boxShadow: dark ? "0 32px 80px rgba(0,0,0,.6)" : "0 8px 48px rgba(0,0,0,.1)" }}>
-        <div style={{ width: 52, height: 52, background: `linear-gradient(135deg,${T.accent},${T.accentSub})`, borderRadius: 14, margin: "0 auto 18px", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24 }}>🚀</div>
+        <img src={LOGO_URL} alt="Workend" style={{ width:52, height:52, objectFit:"contain", margin:"0 auto 18px", display:"block" }} />
         <h1 style={{ color: T.text, fontSize: 24, fontWeight: 800, textAlign: "center", marginBottom: 4 }}>Workend</h1>
         <p style={{ color: T.textSub, fontSize: 12, textAlign: "center", marginBottom: 28 }}>팀 프로젝트를 스마트하게 관리하세요</p>
         <div style={{ display: "flex", background: T.surfaceHover, borderRadius: 10, padding: 3, marginBottom: 24, border: `1px solid ${T.border}` }}>
@@ -1759,14 +1817,16 @@ function ProjectsScreen({ T, dark, setDark, projects, loginName, currentAccount,
   const [joiningErr, setJoiningErr] = useState("");
   const [joining, setJoining]     = useState(false);
   const [mainTab, setMainTab]     = useState("projects");
-  const [rtCode, setRtCode]       = useState("");   // 공동 설정 참가 코드
+  const [rtCode, setRtCode]       = useState("");
   const [rtJoining, setRtJoining] = useState(false);
   const [rtErr, setRtErr]         = useState("");
+  const [joinMenu, setJoinMenu]   = useState(false);  // 드롭다운 표시
+  const [joinMode, setJoinMode]   = useState(null);   // "invite" | "collab"
 
   const handleJoin = async () => {
     if (!joinCode.trim()) return;
     setJoiningErr(""); setJoining(true);
-    try { await onJoinByCode(joinCode.trim()); setJoinCode(""); }
+    try { await onJoinByCode(joinCode.trim()); setJoinCode(""); setJoinMenu(false); }
     catch (e) { setJoiningErr(e.message || "참여 실패"); }
     finally { setJoining(false); }
   };
@@ -1774,10 +1834,20 @@ function ProjectsScreen({ T, dark, setDark, projects, loginName, currentAccount,
   const handleRtJoin = async () => {
     if (!rtCode.trim() || !onJoinRealtimeDraft) return;
     setRtErr(""); setRtJoining(true);
-    try { await onJoinRealtimeDraft(rtCode.trim()); }
+    try { await onJoinRealtimeDraft(rtCode.trim()); setJoinMenu(false); }
     catch (e) { setRtErr(e.message || "참가 실패"); }
     finally { setRtJoining(false); }
   };
+
+  // 드롭다운 외부 클릭 시 닫기
+  useEffect(() => {
+    if (!joinMenu) return;
+    const handler = (e) => {
+      if (!e.target.closest("[data-join-menu]")) setJoinMenu(false);
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, [joinMenu]);
 
   // 전체 프로젝트에서 내 작업 수집
   const allMyTasks = projects.flatMap(proj => {
@@ -1814,9 +1884,83 @@ function ProjectsScreen({ T, dark, setDark, projects, loginName, currentAccount,
             <h1 style={{ color: T.text, fontSize: 26, fontWeight: 800, marginBottom: 4 }}>프로젝트 목록</h1>
             <p style={{ color: T.textSub, fontSize: 13 }}>총 {projects.length}개의 프로젝트</p>
           </div>
-          <button onClick={onNew} style={{ display: "flex", alignItems: "center", gap: 7, padding: "9px 18px", background: `linear-gradient(135deg,${T.accent},${T.accentSub})`, border: "none", borderRadius: 9, color: "#fff", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
-            <SVG d={I.plus} size={13} /> 새 프로젝트
-          </button>
+          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+            {/* 참여하기 드롭다운 */}
+            <div style={{ position: "relative" }} data-join-menu="true">
+              <button onClick={() => { setJoinMenu(v => !v); setJoinMode(null); setJoiningErr(""); setRtErr(""); }}
+                style={{ display:"flex", alignItems:"center", gap:6, padding:"9px 16px", background:T.surface, border:`1px solid ${T.border2}`, borderRadius:9, color:T.textSub, fontSize:13, fontWeight:600, cursor:"pointer", fontFamily:"inherit" }}>
+                🔗 참여하기 <span style={{ fontSize:10 }}>{joinMenu ? "▲" : "▼"}</span>
+              </button>
+              {joinMenu && (
+                <div style={{ position:"absolute", right:0, top:"calc(100% + 6px)", zIndex:200, background:T.surface, border:`1px solid ${T.border}`, borderRadius:12, boxShadow:"0 8px 32px rgba(0,0,0,.18)", minWidth:220, overflow:"hidden" }}>
+                  {/* 메뉴 항목 */}
+                  {joinMode === null && (<>
+                    <button onClick={() => setJoinMode("invite")}
+                      style={{ width:"100%", padding:"13px 16px", background:"transparent", border:"none", borderBottom:`1px solid ${T.border}`, color:T.text, fontSize:13, fontWeight:600, cursor:"pointer", fontFamily:"inherit", textAlign:"left", display:"flex", alignItems:"center", gap:10 }}
+                      onMouseEnter={e=>e.currentTarget.style.background=T.surfaceHover}
+                      onMouseLeave={e=>e.currentTarget.style.background="transparent"}>
+                      <span style={{ fontSize:18 }}>🔗</span>
+                      <div>
+                        <p style={{ margin:0, fontSize:13, fontWeight:700 }}>초대 코드로 참여</p>
+                        <p style={{ margin:0, fontSize:11, color:T.textMuted }}>완성된 프로젝트에 합류</p>
+                      </div>
+                    </button>
+                    <button onClick={() => setJoinMode("collab")}
+                      style={{ width:"100%", padding:"13px 16px", background:"transparent", border:"none", color:T.text, fontSize:13, fontWeight:600, cursor:"pointer", fontFamily:"inherit", textAlign:"left", display:"flex", alignItems:"center", gap:10 }}
+                      onMouseEnter={e=>e.currentTarget.style.background=T.surfaceHover}
+                      onMouseLeave={e=>e.currentTarget.style.background="transparent"}>
+                      <span style={{ fontSize:18 }}>🤝</span>
+                      <div>
+                        <p style={{ margin:0, fontSize:13, fontWeight:700 }}>공동 설정 참가</p>
+                        <p style={{ margin:0, fontSize:11, color:T.textMuted }}>팀장과 함께 프로젝트 설정</p>
+                      </div>
+                    </button>
+                  </>)}
+                  {/* 초대 코드 입력 */}
+                  {joinMode === "invite" && (
+                    <div style={{ padding:"16px" }}>
+                      <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:12 }}>
+                        <button onClick={() => setJoinMode(null)} style={{ background:"none", border:"none", color:T.textMuted, cursor:"pointer", fontSize:16 }}>←</button>
+                        <p style={{ color:T.text, fontSize:13, fontWeight:700 }}>🔗 초대 코드로 참여</p>
+                      </div>
+                      <input value={joinCode} onChange={e => { setJoinCode(e.target.value.toUpperCase()); setJoiningErr(""); }}
+                        onKeyDown={e => e.key === "Enter" && handleJoin()}
+                        placeholder="초대 코드 6자리 (예: AB3X7Z)"
+                        style={{ width:"100%", padding:"9px 12px", background:T.surfaceHover, border:`1px solid ${joiningErr ? T.danger : T.border2}`, borderRadius:8, color:T.text, fontSize:13, outline:"none", fontFamily:"inherit", letterSpacing:3, fontWeight:700, boxSizing:"border-box", marginBottom:8 }} />
+                      {joiningErr && <p style={{ color:T.danger, fontSize:11, marginBottom:8 }}>❌ {joiningErr}</p>}
+                      <button onClick={handleJoin} disabled={!joinCode.trim() || joining}
+                        style={{ width:"100%", padding:"9px 0", background:joinCode.trim() ? T.accent : T.border2, border:"none", borderRadius:8, color:joinCode.trim() ? "#fff" : T.textMuted, fontSize:13, fontWeight:700, cursor:joinCode.trim() ? "pointer" : "default", fontFamily:"inherit" }}>
+                        {joining ? "참여 중..." : "참여하기"}
+                      </button>
+                    </div>
+                  )}
+                  {/* 공동 설정 참가 */}
+                  {joinMode === "collab" && (
+                    <div style={{ padding:"16px" }}>
+                      <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:8 }}>
+                        <button onClick={() => setJoinMode(null)} style={{ background:"none", border:"none", color:T.textMuted, cursor:"pointer", fontSize:16 }}>←</button>
+                        <p style={{ color:T.text, fontSize:13, fontWeight:700 }}>🤝 공동 설정 참가</p>
+                        <span style={{ fontSize:9, padding:"1px 6px", borderRadius:100, background:`${T.accent}15`, color:T.accent, fontWeight:700 }}>실시간</span>
+                      </div>
+                      <p style={{ color:T.textMuted, fontSize:11, marginBottom:10, lineHeight:1.5 }}>팀장이 프로젝트 설정 중이라면 공동 작업 코드를 입력하세요.</p>
+                      <input value={rtCode} onChange={e => { setRtCode(e.target.value.toUpperCase()); setRtErr(""); }}
+                        onKeyDown={e => e.key === "Enter" && handleRtJoin()}
+                        placeholder="공동 작업 코드 입력"
+                        style={{ width:"100%", padding:"9px 12px", background:T.surfaceHover, border:`1px solid ${rtErr ? T.danger : T.accent}44`, borderRadius:8, color:T.text, fontSize:13, outline:"none", fontFamily:"inherit", letterSpacing:3, fontWeight:700, boxSizing:"border-box", marginBottom:8 }} />
+                      {rtErr && <p style={{ color:T.danger, fontSize:11, marginBottom:8 }}>❌ {rtErr}</p>}
+                      <button onClick={handleRtJoin} disabled={!rtCode.trim() || rtJoining}
+                        style={{ width:"100%", padding:"9px 0", background:rtCode.trim() ? `linear-gradient(135deg,${T.accent},${T.accentSub})` : T.border2, border:"none", borderRadius:8, color:rtCode.trim() ? "#fff" : T.textMuted, fontSize:13, fontWeight:700, cursor:rtCode.trim() ? "pointer" : "default", fontFamily:"inherit" }}>
+                        {rtJoining ? "참가 중..." : "함께 설정"}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+            <button onClick={onNew} style={{ display:"flex", alignItems:"center", gap:7, padding:"9px 18px", background:`linear-gradient(135deg,${T.accent},${T.accentSub})`, border:"none", borderRadius:9, color:"#fff", fontSize:13, fontWeight:700, cursor:"pointer", fontFamily:"inherit" }}>
+              <SVG d={I.plus} size={13} /> 새 프로젝트
+            </button>
+          </div>
         </div>
         {/* 임시저장된 초안 카드 목록 */}
         {(drafts || []).length > 0 && (
@@ -1858,38 +2002,10 @@ function ProjectsScreen({ T, dark, setDark, projects, loginName, currentAccount,
             </div>
           </div>
         )}
-        <div style={{ marginBottom: 28, padding: "18px 22px", background: T.surface, border: `1px solid ${T.border}`, borderRadius: 14 }}>
-          <p style={{ color: T.text, fontSize: 13, fontWeight: 700, marginBottom: 10 }}>🔗 초대 코드로 프로젝트 참여</p>
-          <div style={{ display: "flex", gap: 8 }}>
-            <input value={joinCode} onChange={e => { setJoinCode(e.target.value.toUpperCase()); setJoiningErr(""); }} onKeyDown={e => e.key === "Enter" && handleJoin()} placeholder="초대 코드 6자리 입력 (예: AB3X7Z)"
-              style={{ flex: 1, padding: "9px 14px", background: T.surfaceHover, border: `1px solid ${joiningErr ? T.danger : T.border2}`, borderRadius: 8, color: T.text, fontSize: 13, outline: "none", fontFamily: "inherit", letterSpacing: 3, fontWeight: 700 }} />
-            <button onClick={handleJoin} disabled={!joinCode.trim() || joining} style={{ padding: "9px 20px", background: joinCode.trim() ? T.accent : T.border2, border: "none", borderRadius: 8, color: joinCode.trim() ? "#fff" : T.textMuted, fontSize: 13, fontWeight: 700, cursor: joinCode.trim() ? "pointer" : "default", fontFamily: "inherit" }}>
-              {joining ? "참여 중..." : "참여하기"}
-            </button>
-          </div>
-          {joiningErr && <p style={{ color: T.danger, fontSize: 12, marginTop: 7 }}>❌ {joiningErr}</p>}
-        </div>
 
-        {/* 공동 프로젝트 설정 참가 */}
-        <div style={{ marginBottom: 28, padding: "18px 22px", background: T.surface, border: `1px solid ${T.accent}33`, borderRadius: 14 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
-            <span style={{ fontSize: 16 }}>🤝</span>
-            <p style={{ color: T.text, fontSize: 13, fontWeight: 700 }}>공동 프로젝트 설정 참가</p>
-            <span style={{ fontSize: 10, padding: "2px 8px", borderRadius: 100, background: `${T.accent}15`, color: T.accent, fontWeight: 700 }}>실시간</span>
-          </div>
-          <p style={{ color: T.textMuted, fontSize: 11, marginBottom: 10, lineHeight: 1.5 }}>팀장이 프로젝트를 설정하는 중이라면 공동 작업 코드를 입력해 함께 설정에 참여하세요.</p>
-          <div style={{ display: "flex", gap: 8 }}>
-            <input value={rtCode} onChange={e => { setRtCode(e.target.value.toUpperCase()); setRtErr(""); }} onKeyDown={e => e.key === "Enter" && handleRtJoin()} placeholder="공동 작업 코드 입력"
-              style={{ flex: 1, padding: "9px 14px", background: T.surfaceHover, border: `1px solid ${rtErr ? T.danger : T.accent}44`, borderRadius: 8, color: T.text, fontSize: 13, outline: "none", fontFamily: "inherit", letterSpacing: 3, fontWeight: 700 }} />
-            <button onClick={handleRtJoin} disabled={!rtCode.trim() || rtJoining} style={{ padding: "9px 18px", background: rtCode.trim() ? `linear-gradient(135deg,${T.accent},${T.accentSub})` : T.border2, border: "none", borderRadius: 8, color: rtCode.trim() ? "#fff" : T.textMuted, fontSize: 13, fontWeight: 700, cursor: rtCode.trim() ? "pointer" : "default", fontFamily: "inherit" }}>
-              {rtJoining ? "참가 중..." : "함께 설정"}
-            </button>
-          </div>
-          {rtErr && <p style={{ color: T.danger, fontSize: 12, marginTop: 7 }}>❌ {rtErr}</p>}
-        </div>
         {projects.length === 0 ? (
           <div style={{ textAlign: "center", padding: "80px 40px", background: T.surface, borderRadius: 20, border: `2px dashed ${T.border2}` }}>
-            <div style={{ fontSize: 48, marginBottom: 12 }}>🚀</div>
+            <img src={LOGO_URL} alt="Workend" style={{ width:64, height:64, objectFit:"contain", marginBottom:12, display:"block", margin:"0 auto 12px" }} />
             <h2 style={{ color: T.text, fontSize: 18, fontWeight: 700, marginBottom: 8 }}>첫 프로젝트를 시작해볼까요?</h2>
             <p style={{ color: T.textSub, fontSize: 13, marginBottom: 24 }}>새 프로젝트를 만들거나 초대 코드로 팀에 합류하세요.</p>
             <button onClick={onNew} style={{ padding: "11px 28px", background: `linear-gradient(135deg,${T.accent},${T.accentSub})`, border: "none", borderRadius: 10, color: "#fff", fontSize: 14, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>지금 시작하기</button>
@@ -2287,7 +2403,7 @@ function Sidebar({ T, dark, setDark, loginName, currentAccount, activeItem, item
         {/* 로고 + collapse 버튼 */}
         <div style={{ padding: isCollapsed ? "0 0 18px" : "0 16px 18px", borderBottom: `1px solid ${T.border}`, display: "flex", alignItems: "center", justifyContent: isCollapsed ? "center" : "space-between" }}>
           <div onClick={onGoHome} style={{ display: "flex", alignItems: "center", gap: isCollapsed ? 0 : 10, cursor: "pointer" }} title="프로젝트 홈">
-            <div style={{ width: 30, height: 30, background: `linear-gradient(135deg,${T.accent},${T.accentSub})`, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 15, flexShrink: 0 }}>🚀</div>
+            <img src={LOGO_URL} alt="W" style={{ width:30, height:30, objectFit:"contain", flexShrink:0 }} />
             {!isCollapsed && <span style={{ color: T.text, fontWeight: 800, fontSize: 14 }}>Workend</span>}
           </div>
           {!isCollapsed && (
@@ -2310,19 +2426,33 @@ function Sidebar({ T, dark, setDark, loginName, currentAccount, activeItem, item
           </div>
         )}
         <div style={{ padding: isCollapsed ? "12px 4px" : "12px 8px", flex: 1 }}>
-          {items.map(it => (
-            <div key={it.id} onClick={() => onItemClick && onItemClick(it.id)} title={collapsed ? it.label : ""} style={{
-              display: "flex", alignItems: "center", gap: isCollapsed ? 0 : 10,
-              padding: isCollapsed ? "10px 0" : "8px 12px", borderRadius: 8, cursor: "pointer", marginBottom: 2,
-              justifyContent: isCollapsed ? "center" : "flex-start",
-              background: activeItem === it.id ? `${T.accent}18` : "transparent",
-              border: activeItem === it.id ? `1px solid ${T.accent}33` : "1px solid transparent",
-              transition: "all .15s",
-            }}>
-              <span style={{ fontSize: 14, flexShrink: 0 }}>{it.icon}</span>
-              {!collapsed && <span style={{ color: activeItem === it.id ? T.accent : T.textSub, fontSize: 13, fontWeight: activeItem === it.id ? 700 : 400 }}>{it.label}</span>}
-            </div>
-          ))}
+          {(() => {
+            let lastGroup = null;
+            return items.map(it => {
+              const showDivider = !isCollapsed && it.group && it.group !== lastGroup;
+              lastGroup = it.group || lastGroup;
+              return (
+                <div key={it.id}>
+                  {showDivider && (
+                    <div style={{ padding: "8px 12px 4px", color: T.textMuted, fontSize: 9, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", marginTop: lastGroup !== it.group ? 4 : 0 }}>
+                      {it.group}
+                    </div>
+                  )}
+                  <div onClick={() => onItemClick && onItemClick(it.id)} title={collapsed ? it.label : ""} style={{
+                    display: "flex", alignItems: "center", gap: isCollapsed ? 0 : 10,
+                    padding: isCollapsed ? "10px 0" : "8px 12px", borderRadius: 8, cursor: "pointer", marginBottom: 2,
+                    justifyContent: isCollapsed ? "center" : "flex-start",
+                    background: activeItem === it.id ? `${T.accent}18` : "transparent",
+                    border: activeItem === it.id ? `1px solid ${T.accent}33` : "1px solid transparent",
+                    transition: "all .15s",
+                  }}>
+                    <span style={{ fontSize: 14, flexShrink: 0 }}>{it.icon}</span>
+                    {!collapsed && <span style={{ color: activeItem === it.id ? T.accent : T.textSub, fontSize: 13, fontWeight: activeItem === it.id ? 700 : 400 }}>{it.label}</span>}
+                  </div>
+                </div>
+              );
+            });
+          })()}
         </div>
         {/* 하단 영역 */}
         <div style={{ padding: isCollapsed ? "12px 4px" : "12px 14px", borderTop: `1px solid ${T.border}` }}>
@@ -2701,7 +2831,7 @@ function OnboardScreen({ T, step, data, setData, onNext, onBack, onGoHome, login
           onMouseEnter={e => e.currentTarget.style.background = `rgba(124,106,247,0.1)`}
           onMouseLeave={e => e.currentTarget.style.background = "transparent"}
         >
-          <div style={{ width: 30, height: 30, background: `linear-gradient(135deg,${T.accent},${T.accentSub})`, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 15, flexShrink: 0 }}>🚀</div>
+          <img src={LOGO_URL} alt="W" style={{ width:30, height:30, objectFit:"contain", flexShrink:0 }} />
           <span style={{ color: T.text, fontWeight: 800, fontSize: 14 }}>Workend</span>
         </div>
 
@@ -3817,11 +3947,11 @@ function ProjectScreen({ T, dark, setDark, project, tab, setTab, loginName, curr
   const sideW = sideCollapsed ? 60 : 220;
 
   const TABS = [
-    { id: "dashboard", icon: "📊", label: "대시보드" },
-    { id: "tasks",     icon: "✅", label: "작업 관리" },
-    { id: "gantt",     icon: "📅", label: "스케줄" },
-    { id: "mytasks",   icon: "🙋", label: "내 작업" },
-    { id: "settings",  icon: "⚙️", label: "설정" },
+    { id: "dashboard", icon: "📊", label: "대시보드", group: "대시보드" },
+    { id: "tasks",     icon: "✅", label: "작업 관리", group: "작업" },
+    { id: "gantt",     icon: "📅", label: "스케줄",   group: "작업" },
+    { id: "mytasks",   icon: "🙋", label: "내 작업",  group: "작업" },
+    { id: "settings",  icon: "⚙️", label: "설정",    group: "설정" },
   ];
 
   return (
@@ -3846,7 +3976,7 @@ function ProjectScreen({ T, dark, setDark, project, tab, setTab, loginName, curr
         } />
       <div style={{ marginLeft: sideW, flex: 1, padding: "32px 36px", minWidth: 0, overflowX: "hidden", transition: "margin-left .2s cubic-bezier(.4,0,.2,1)" }}>
         {tab === "dashboard" && <DashTab T={T} project={project} pct={pct} onAddProcedure={onAddProcedure} onUpdateProcedure={onUpdateProcedure} onDeleteProcedure={onDeleteProcedure} onReorderProcedures={onReorderProcedures} onTaskChange={onTaskChange} notify={notify} onUpdateFlowGraph={async (newGraph) => { try { await supabase.from("projects").update({ flow_graph: newGraph }).eq("id", project.id); } catch(e) { notify("흐름 저장 실패: "+e.message, "err"); } }} />}
-        {tab === "tasks"     && <TasksTab T={T} project={project} loginName={loginName} onTaskChange={onTaskChange} onAddTask={onAddTask} onDeleteTask={onDeleteTask} onAddProcedure={onAddProcedure} onUpdateProcedure={onUpdateProcedure} onDeleteProcedure={onDeleteProcedure} onFileUpload={onFileUpload} notify={notify} />}
+        {tab === "tasks"     && <TasksTab T={T} project={project} loginName={loginName} onTaskChange={onTaskChange} onAddTask={onAddTask} onDeleteTask={onDeleteTask} onAddProcedure={onAddProcedure} onUpdateProcedure={onUpdateProcedure} onDeleteProcedure={onDeleteProcedure} onFileUpload={onFileUpload} notify={notify} onUpdateFlowGraph={async (newGraph) => { try { await supabase.from("projects").update({ flow_graph: newGraph }).eq("id", project.id); } catch(e) { notify("흐름 저장 실패: "+e.message, "err"); } }} />}
         {tab === "gantt"     && <GanttTab T={T} project={project} onTaskChange={onTaskChange} onAddTask={onAddTask} onUpdateProject={onUpdateProject} notify={notify} isOwner={isOwner} currentAccount={currentAccount} />}
         {tab === "calendar"  && <CalendarTab T={T} project={project} onTaskChange={onTaskChange} isOwner={isOwner} />}
         {tab === "mytasks"   && <MyTasksTab T={T} project={project} loginName={loginName} onTaskChange={onTaskChange} onDeleteTask={onDeleteTask} onFileUpload={onFileUpload} notify={notify} />}
@@ -3968,6 +4098,23 @@ function DashTab({ T, project, pct, onAddProcedure, onUpdateProcedure, onDeleteP
   const total = project.procedures.reduce((a, s) => a + s.tasks.length, 0);
   const done  = project.procedures.reduce((a, s) => a + s.tasks.filter(t => t.status === "done").length, 0);
   const doing = project.procedures.reduce((a, s) => a + s.tasks.filter(t => t.status === "doing").length, 0);
+  const todayStr = new Date().toISOString().slice(0, 10);
+
+  // 프로젝트 기간 계산
+  const startDate = project.startDate || null;
+  const endDate   = project.endDate   || null;
+  const today     = new Date(); today.setHours(0,0,0,0);
+  const start     = startDate ? new Date(startDate) : null;
+  const end       = endDate   ? new Date(endDate)   : null;
+  const totalDays = (start && end) ? Math.max(1, Math.ceil((end - start) / 86400000)) : null;
+  const elapsedDays = start ? Math.max(0, Math.ceil((today - start) / 86400000)) : null;
+  const remainDays  = end   ? Math.ceil((end - today) / 86400000) : null;
+  // 기간 기준 진행률
+  const datePct = (totalDays && elapsedDays !== null) ? Math.min(100, Math.round(elapsedDays / totalDays * 100)) : null;
+  // 완료 퍼센테이지
+  const taskPct = total ? Math.round(done / total * 100) : 0;
+  // 기간 대비 작업 진행 차이 (날짜 기준보다 빠른지 느린지)
+  const pctDiff = (datePct !== null) ? taskPct - datePct : null;
 
   return (
     <div>
@@ -3979,7 +4126,7 @@ function DashTab({ T, project, pct, onAddProcedure, onUpdateProcedure, onDeleteP
 
       {/* 스탯 카드 */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 12, marginBottom: 18 }}>
-        {[["전체 진행률",`${pct}%`,"📊"],["전체 작업",total,"📋"],["진행중",doing,"⚡"],["완료",done,"✅"]].map(([label, value, icon], i) => (
+        {[["전체 진행률",`${taskPct}%`,"📊"],["전체 작업",total,"📋"],["진행중",doing,"⚡"],["완료",done,"✅"]].map(([label, value, icon], i) => (
           <div key={i} style={{ padding: "16px 18px", background: T.card, border: `1px solid ${T.border}`, borderRadius: 13 }}>
             <div style={{ fontSize: 18, marginBottom: 5 }}>{icon}</div>
             <div style={{ color: T.text, fontSize: 22, fontWeight: 800, marginBottom: 2 }}>{value}</div>
@@ -3988,24 +4135,64 @@ function DashTab({ T, project, pct, onAddProcedure, onUpdateProcedure, onDeleteP
         ))}
       </div>
 
-      {/* 진행 현황 바 */}
-      <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 13, padding: "15px 18px", marginBottom: 18 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
-          <span style={{ color: T.text, fontSize: 13, fontWeight: 700 }}>전체 진행 현황</span>
-          <span style={{ color: T.accent, fontSize: 13, fontWeight: 800 }}>{pct}%</span>
-        </div>
-        <div style={{ background: T.border, borderRadius: 100, height: 6, overflow: "hidden" }}>
-          <div style={{ width: `${pct}%`, height: "100%", background: `linear-gradient(90deg,${T.accent},${T.accentSub})`, borderRadius: 100, transition: "width .8s" }} />
-        </div>
-        <div style={{ display: "flex", gap: 14, marginTop: 8 }}>
-          {[["미진행", total-done-doing, "#94a3b8"],["진행중", doing, T.warn],["완료", done, T.success]].map(([l,v,c]) => (
-            <div key={l} style={{ display:"flex", alignItems:"center", gap:5 }}>
-              <div style={{ width:7, height:7, borderRadius:"50%", background:c }} />
-              <span style={{ color:T.textSub, fontSize:11 }}>{l} {v}</span>
+      {/* 전체 진행 현황 (리치 버전) */}
+      <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 13, padding: "18px 20px", marginBottom: 18 }}>
+        <h3 style={{ color: T.text, fontSize: 13, fontWeight: 700, marginBottom: 14 }}>📈 전체 진행 현황</h3>
+        <div style={{ display: "grid", gridTemplateColumns: datePct !== null ? "1fr 1fr" : "1fr", gap: 16 }}>
+          {/* 작업 완료율 */}
+          <div>
+            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
+              <span style={{ color: T.textSub, fontSize: 12 }}>✅ 작업 완료율</span>
+              <span style={{ color: T.accent, fontSize: 13, fontWeight: 800 }}>{taskPct}%</span>
             </div>
-          ))}
+            <div style={{ background: T.border, borderRadius: 100, height: 8, overflow: "hidden", marginBottom: 6 }}>
+              <div style={{ width: `${taskPct}%`, height: "100%", background: `linear-gradient(90deg,${T.accent},${T.accentSub})`, borderRadius: 100, transition: "width .8s" }} />
+            </div>
+            <div style={{ display: "flex", gap: 12 }}>
+              {[["미진행", total-done-doing, "#94a3b8"],["진행중", doing, T.warn],["완료", done, T.success]].map(([l,v,c]) => (
+                <div key={l} style={{ display:"flex", alignItems:"center", gap:4 }}>
+                  <div style={{ width:6, height:6, borderRadius:"50%", background:c }} />
+                  <span style={{ color:T.textSub, fontSize:10 }}>{l} {v}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          {/* 기간 진행률 */}
+          {datePct !== null && (
+            <div>
+              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
+                <span style={{ color: T.textSub, fontSize: 12 }}>📅 기간 진행률</span>
+                <span style={{ color: T.warn, fontSize: 13, fontWeight: 800 }}>{datePct}%</span>
+              </div>
+              <div style={{ background: T.border, borderRadius: 100, height: 8, overflow: "hidden", marginBottom: 6 }}>
+                <div style={{ width: `${datePct}%`, height: "100%", background: `linear-gradient(90deg,${T.warn},#f97316)`, borderRadius: 100, transition: "width .8s" }} />
+              </div>
+              <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                <span style={{ color: T.textSub, fontSize: 10 }}>경과 {elapsedDays}일 / 총 {totalDays}일</span>
+                {remainDays !== null && (
+                  <span style={{ color: remainDays < 0 ? T.danger : remainDays <= 3 ? T.warn : T.success, fontSize: 10, fontWeight: 700 }}>
+                    {remainDays < 0 ? `⚠ ${Math.abs(remainDays)}일 초과` : remainDays === 0 ? "🔴 오늘 마감" : `D-${remainDays}`}
+                  </span>
+                )}
+              </div>
+            </div>
+          )}
         </div>
+        {/* 작업 vs 기간 비교 */}
+        {pctDiff !== null && (
+          <div style={{ marginTop: 12, padding: "8px 12px", borderRadius: 8, background: pctDiff >= 0 ? `${T.success}12` : `${T.danger}10`, border: `1px solid ${pctDiff >= 0 ? T.success : T.danger}33` }}>
+            <span style={{ color: pctDiff >= 0 ? T.success : T.danger, fontSize: 11, fontWeight: 700 }}>
+              {pctDiff >= 0 ? `🚀 일정보다 ${pctDiff}% 앞서 진행 중` : `⚠️ 일정보다 ${Math.abs(pctDiff)}% 뒤처져 있음`}
+            </span>
+          </div>
+        )}
+        {/* 날짜 미설정 안내 */}
+        {datePct === null && (startDate || endDate || true) && (
+          <p style={{ color: T.textMuted, fontSize: 11, marginTop: 8 }}>💡 설정 탭에서 시작일/종료일을 입력하면 기간 진행률이 표시됩니다.</p>
+        )}
       </div>
+
+
 
       {/* ── DAG 흐름 위젯 ── */}
       <DashFlowWidget T={T} project={project}
@@ -4013,7 +4200,8 @@ function DashTab({ T, project, pct, onAddProcedure, onUpdateProcedure, onDeleteP
         onDeleteProcedure={onDeleteProcedure}
         onTaskChange={onTaskChange}
         onUpdateFlowGraph={onUpdateFlowGraph}
-        notify={notify} />
+        notify={notify}
+        readOnly={true} />
 
       {/* 팀원 현황 */}
       <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 13, padding: 18 }}>
@@ -4043,7 +4231,7 @@ function DashTab({ T, project, pct, onAddProcedure, onUpdateProcedure, onDeleteP
 }
 
 // ─── DASH FLOW WIDGET: DAG 뷰어 + 노션 스타일 슬라이드 패널 ──────────────────
-function DashFlowWidget({ T, project, onUpdateProcedure, onDeleteProcedure, onTaskChange, onUpdateFlowGraph, notify }) {
+function DashFlowWidget({ T, project, onUpdateProcedure, onDeleteProcedure, onTaskChange, onUpdateFlowGraph, notify, readOnly = false }) {
   const [selectedProcId, setSelectedProcId] = useState(null);
   const [panelW, setPanelW]               = useState(320);
   const [isResizing, setIsResizing]       = useState(false);
@@ -4375,8 +4563,8 @@ function DashFlowWidget({ T, project, onUpdateProcedure, onDeleteProcedure, onTa
                       strokeDasharray={isEdgeSel ? "6,3" : "none"}
                       markerEnd={isEdgeSel ? "url(#darr-sel)" : "url(#darr)"}
                       style={{ pointerEvents:"none" }} />
-                    {/* 선택된 엣지에만 삭제 버튼 표시 */}
-                    {isEdgeSel && (
+                    {/* 선택된 엣지에만 삭제 버튼 표시 (readOnly 아닐 때만) */}
+                    {isEdgeSel && !readOnly && (
                       <g onClick={e => { e.stopPropagation(); if (onUpdateFlowGraph) { const newG = { nodes: effectiveGraph.nodes, edges: effectiveGraph.edges.filter(ed => ed.id !== edge.id) }; updateGraph(newG); setSelectedEdgeId(null); } }} style={{ cursor:"pointer" }}>
                         <circle cx={mx} cy={my} r={10} fill={T.danger} />
                         <text x={mx} y={my+1} textAnchor="middle" dominantBaseline="middle" fill="#fff" fontSize={12} fontWeight={700} style={{ userSelect:"none" }}>✕</text>
@@ -4448,8 +4636,8 @@ function DashFlowWidget({ T, project, onUpdateProcedure, onDeleteProcedure, onTa
                       {doneT}/{tasks.length} · {pct2}%
                     </text>
 
-                    {/* 이름 편집 버튼 (선택 시) */}
-                    {isSel && !connectFrom && (
+                    {/* 이름 편집 버튼 (선택 시, readOnly 아닐 때만) */}
+                    {isSel && !connectFrom && !readOnly && (
                       <g onClick={e => { e.stopPropagation(); setEditingNodeId(node.id); setEditName(proc.name); }}
                         style={{ cursor:"pointer" }}>
                         <circle cx={nx+NODE_W-16} cy={ny+12} r={8} fill={`${T.accent}22`} stroke={T.accent} strokeWidth={1} />
@@ -4457,8 +4645,8 @@ function DashFlowWidget({ T, project, onUpdateProcedure, onDeleteProcedure, onTa
                       </g>
                     )}
 
-                    {/* 연결 버튼 (선택 시) — 클릭하면 연결 모드 시작 */}
-                    {isSel && !connectFrom && (
+                    {/* 연결 버튼 (선택 시, readOnly 아닐 때만) */}
+                    {isSel && !connectFrom && !readOnly && (
                       <g onClick={e => { e.stopPropagation(); setConnectFrom(node.id); setSelectedProcId(null); }} style={{ cursor:"crosshair" }}>
                         <circle cx={nx + NODE_W} cy={ny + NODE_H/2} r={11} fill={T.accent} opacity={0.9} />
                         <text x={nx + NODE_W} y={ny + NODE_H/2 + 1} textAnchor="middle" dominantBaseline="middle" fill="#fff" fontSize={12} fontWeight={700} style={{ userSelect:"none", pointerEvents:"none" }}>→</text>
@@ -4590,7 +4778,7 @@ function DashFlowWidget({ T, project, onUpdateProcedure, onDeleteProcedure, onTa
 }
 
 // ─── TASKS TAB (칸반 + 상세모달, 피드백 3) ───────────────────────────────────
-function TasksTab({ T, project, loginName, onTaskChange, onAddTask, onDeleteTask, onAddProcedure, onUpdateProcedure, onDeleteProcedure, onFileUpload, notify }) {
+function TasksTab({ T, project, loginName, onTaskChange, onAddTask, onDeleteTask, onAddProcedure, onUpdateProcedure, onDeleteProcedure, onFileUpload, notify, onUpdateFlowGraph }) {
   const [expanded, setExpanded]         = useState({});
   const [editingPId, setEditingPId]     = useState(null);
   const [editPName, setEditPName]       = useState("");
@@ -4624,6 +4812,15 @@ function TasksTab({ T, project, loginName, onTaskChange, onAddTask, onDeleteTask
           onChange={ch => { onTaskChange(selectedTask.procId, selectedTask.task.id, ch); setSelectedTask(prev => ({ ...prev, task: { ...prev.task, ...ch } })); }}
           onFileUpload={files => onFileUpload(selectedTask.procId, selectedTask.task, files).then(newFiles => setSelectedTask(prev => ({ ...prev, task: { ...prev.task, files: newFiles } })))} />
       )}
+
+      {/* 프로젝트 흐름 (편집 가능) */}
+      <DashFlowWidget T={T} project={project}
+        onUpdateProcedure={onUpdateProcedure}
+        onDeleteProcedure={onDeleteProcedure}
+        onTaskChange={onTaskChange}
+        onUpdateFlowGraph={onUpdateFlowGraph}
+        notify={notify}
+        readOnly={false} />
 
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}>
         <div>
@@ -4725,8 +4922,11 @@ function TasksTab({ T, project, loginName, onTaskChange, onAddTask, onDeleteTask
                   {addingTaskId === proc.id ? (
                     <div style={{ marginTop:9, background:T.surfaceHover, borderRadius:10, border:`1px solid ${T.accent}44`, padding:"12px 14px", display:"flex", flexDirection:"column", gap:8 }}>
                       <input autoFocus value={newTaskTitle} onChange={e=>setNewTaskTitle(e.target.value)}
-                        onKeyDown={e=>{ if(e.key==="Enter"&&!e.nativeEvent.isComposing){ if(newTaskTitle.trim()){ onAddTask(proc.id, newTaskTitle, newTaskMember||null); } setAddingTaskId(null); setNewTaskTitle(""); setNewTaskMember(""); } if(e.key==="Escape"){ setAddingTaskId(null); setNewTaskTitle(""); setNewTaskMember(""); } }}
-                        placeholder="작업 이름 입력"
+                        onKeyDown={e=>{ if(e.key==="Enter"&&!e.nativeEvent.isComposing){
+                          onAddTask(proc.id, newTaskTitle.trim()||"제목 없음", newTaskMember||null);
+                          setAddingTaskId(null); setNewTaskTitle(""); setNewTaskMember("");
+                        } if(e.key==="Escape"){ setAddingTaskId(null); setNewTaskTitle(""); setNewTaskMember(""); } }}
+                        placeholder="작업 이름 (비우면 '제목 없음')"
                         style={{ padding:"7px 10px", background:T.surface, border:`1px solid ${T.accent}`, borderRadius:7, color:T.text, fontSize:12, outline:"none", fontFamily:"inherit" }} />
                       <div style={{ display:"flex", gap:8, alignItems:"center" }}>
                         <select value={newTaskMember} onChange={e=>setNewTaskMember(e.target.value)}
@@ -4734,8 +4934,10 @@ function TasksTab({ T, project, loginName, onTaskChange, onAddTask, onDeleteTask
                           <option value="">👤 담당자 없음</option>
                           {project.members.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}
                         </select>
-                        <button onClick={()=>{ if(newTaskTitle.trim()){ onAddTask(proc.id, newTaskTitle, newTaskMember||null); } setAddingTaskId(null); setNewTaskTitle(""); setNewTaskMember(""); }}
-                          style={{ padding:"6px 14px", background:T.accent, border:"none", borderRadius:7, color:"#fff", fontSize:12, cursor:"pointer", fontFamily:"inherit", fontWeight:700 }}>추가</button>
+                        <button onClick={()=>{
+                          onAddTask(proc.id, newTaskTitle.trim()||"제목 없음", newTaskMember||null);
+                          setAddingTaskId(null); setNewTaskTitle(""); setNewTaskMember("");
+                        }} style={{ padding:"6px 14px", background:T.accent, border:"none", borderRadius:7, color:"#fff", fontSize:12, cursor:"pointer", fontFamily:"inherit", fontWeight:700 }}>추가</button>
                         <button onClick={()=>{ setAddingTaskId(null); setNewTaskTitle(""); setNewTaskMember(""); }}
                           style={{ padding:"6px 10px", background:T.surfaceHover, border:`1px solid ${T.border2}`, borderRadius:7, color:T.textSub, fontSize:12, cursor:"pointer", fontFamily:"inherit" }}>취소</button>
                       </div>
@@ -5024,8 +5226,27 @@ function GanttTab({ T, project, onTaskChange, onAddTask, onUpdateProject, notify
   const [calViewMonth, setCalViewMonth] = useState(today.getMonth());
   const [calSelDay, setCalSelDay]       = useState(today.getDate());
   const [calDetailTask, setCalDetailTask] = useState(null);
+  // 캘린더 우측 패널 리사이즈
+  const [calSideW, setCalSideW]         = useState(160); // 기본: 최소(작업목록 좁게, 캘린더 넓게)
+  const calResizingRef                  = useRef(false);
+  const calResizeStartX                 = useRef(0);
+  const calResizeStartW                 = useRef(160);
+  const onCalResizerDown = (e) => {
+    calResizingRef.current = true;
+    calResizeStartX.current = e.clientX;
+    calResizeStartW.current = calSideW;
+    const onMove = (ev) => {
+      if (!calResizingRef.current) return;
+      // 오른쪽 드래그 → 작업목록 패널 넓어짐 (캘린더 좁아짐)
+      const delta = ev.clientX - calResizeStartX.current;
+      setCalSideW(Math.max(160, Math.min(480, calResizeStartW.current + delta)));
+    };
+    const onUp = () => { calResizingRef.current = false; window.removeEventListener("mousemove", onMove); window.removeEventListener("mouseup", onUp); };
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+  };
   // 날짜 클릭 → 작업 추가 모달
-  const [newTaskModal, setNewTaskModal] = useState(null); // { dateKey }
+  const [newTaskModal, setNewTaskModal] = useState(null);
   const [ntTitle, setNtTitle]           = useState("");
   const [ntMemberId, setNtMemberId]     = useState("");
   const [ntProcId, setNtProcId]         = useState("");
@@ -5176,9 +5397,9 @@ function GanttTab({ T, project, onTaskChange, onAddTask, onUpdateProject, notify
           <button onClick={() => { if (calViewMonth===11){setCalViewYear(y=>y+1);setCalViewMonth(0);}else setCalViewMonth(m=>m+1); }} style={{ width:30,height:30,borderRadius:8,background:T.surfaceHover,border:`1px solid ${T.border2}`,color:T.textSub,fontSize:14,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center" }}>›</button>
           <button onClick={() => { setCalViewYear(today.getFullYear());setCalViewMonth(today.getMonth());setCalSelDay(today.getDate()); }} style={{ padding:"4px 12px",background:`${T.accent}15`,border:`1px solid ${T.accent}44`,borderRadius:8,color:T.accent,fontSize:12,fontWeight:700,cursor:"pointer",fontFamily:"inherit" }}>오늘</button>
         </div>
-        <div style={{ display:"flex",gap:16 }}>
+        <div style={{ display:"flex", gap:0, position:"relative" }}>
           {/* 캘린더 그리드 */}
-          <div style={{ flex:1,background:T.card,border:`1px solid ${T.border}`,borderRadius:14,overflow:"hidden" }}>
+          <div style={{ flex:1, minWidth:0, background:T.card, border:`1px solid ${T.border}`, borderRadius:14, overflow:"hidden", marginRight:12 }}>
             <div style={{ display:"grid",gridTemplateColumns:"repeat(7,1fr)",borderBottom:`1px solid ${T.border}` }}>
               {["일","월","화","수","목","금","토"].map((d,i)=>(
                 <div key={d} style={{ padding:"8px 0",textAlign:"center",fontSize:12,fontWeight:700,color:i===0?"#ef4444":i===6?"#3b82f6":T.textSub }}>{d}</div>
@@ -5228,8 +5449,15 @@ function GanttTab({ T, project, onTaskChange, onAddTask, onUpdateProject, notify
               })}
             </div>
           </div>
+          {/* 리사이저 핸들 — 드래그로 작업목록 크기 조절 */}
+          <div onMouseDown={onCalResizerDown}
+            style={{ width:8, cursor:"col-resize", flexShrink:0, display:"flex", alignItems:"center", justifyContent:"center", margin:"0 4px" }}
+            onMouseEnter={e => e.currentTarget.querySelector("div").style.background = T.accent}
+            onMouseLeave={e => { if (!calResizingRef.current && e.currentTarget.querySelector("div")) e.currentTarget.querySelector("div").style.background = T.border2; }}>
+            <div style={{ width:3, height:"60%", minHeight:40, borderRadius:2, background:T.border2, transition:"background .15s" }} />
+          </div>
           {/* 우측: 선택일 작업 */}
-          <div style={{ width:240,flexShrink:0,background:T.card,border:`1px solid ${T.border}`,borderRadius:14,padding:"14px",overflowY:"auto",maxHeight:480 }}>
+          <div style={{ width:calSideW, flexShrink:0, background:T.card, border:`1px solid ${T.border}`, borderRadius:14, padding:"14px", overflowY:"auto", maxHeight:480 }}>
             <p style={{ color:T.text,fontSize:13,fontWeight:700,marginBottom:10 }}>{calViewMonth+1}월 {calSelDay}일 · {calSelTasks.length}개</p>
             {calSelTasks.length===0?(
               <p style={{ color:T.textMuted,fontSize:12,textAlign:"center",marginTop:20 }}>일정 없음</p>
@@ -5417,7 +5645,7 @@ function GanttTab({ T, project, onTaskChange, onAddTask, onUpdateProject, notify
             </div>
 
             {/* 간트 차트 본체 */}
-            <div ref={containerRef} style={{ overflow: "auto", maxWidth: "100%" }}>
+            <div ref={containerRef} style={{ overflow: "auto", maxWidth: "100%", minHeight: 300, maxHeight: "calc(100vh - 420px)" }}>
             {/* 날짜 헤더 */}
             <div style={{ display: "flex", borderBottom: `1px solid ${T.border}`, position: "sticky", top: 0, background: T.card, zIndex: 3 }}>
           <div style={{ width: 200, flexShrink: 0, padding: "8px 14px", borderRight: `1px solid ${T.border}`, color: T.textMuted, fontSize: 11, fontWeight: 600 }}>작업</div>
