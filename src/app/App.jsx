@@ -2392,11 +2392,26 @@ function TaskDetailModal({ T, task, members, onClose, onChange, onFileUpload, lo
             {/* 담당자 — readOnly면 잠금 */}
             <div>
               <label style={{ display:"block", color:T.textMuted, fontSize:10, fontWeight:700, marginBottom:4, textTransform:"uppercase" }}>담당자 {readOnly && "🔒"}</label>
-              <select value={memberId} onChange={e => saveMember(e.target.value)} disabled={readOnly}
-                style={{ padding: "6px 10px", background: readOnly ? T.surface : T.surfaceHover, border: `1px solid ${T.border2}`, borderRadius: 7, color: T.text, fontSize: 12, outline: "none", fontFamily: "inherit", cursor: readOnly ? "default" : "pointer", opacity: readOnly ? 0.65 : 1 }}>
-                <option value="">미할당</option>
-                {members.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
-              </select>
+              <div style={{ display:"flex", alignItems:"center", gap:6 }}>
+                <select value={memberId} onChange={e => saveMember(e.target.value)} disabled={readOnly}
+                  style={{ padding: "6px 10px", background: readOnly ? T.surface : T.surfaceHover, border: `1px solid ${T.border2}`, borderRadius: 7, color: T.text, fontSize: 12, outline: "none", fontFamily: "inherit", cursor: readOnly ? "default" : "pointer", opacity: readOnly ? 0.65 : 1 }}>
+                  <option value="">미할당</option>
+                  {members.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
+                </select>
+                {/* 담당자 역할 뱃지 */}
+                {memberId && (() => {
+                  const member = members.find(m => m.id === memberId);
+                  const mr = member?.memberRoles || {};
+                  const role = mr.lead?.name || mr.support1?.name || mr.support2?.name;
+                  const isLead = !!mr.lead;
+                  if (!role) return null;
+                  return (
+                    <span style={{ fontSize:10, padding:"2px 7px", borderRadius:100, background:isLead?`${T.accent}18`:`${T.success}12`, color:isLead?T.accent:T.success, fontWeight:700, border:`1px solid ${isLead?T.accent:T.success}33` }}>
+                      {isLead?"리드":"서포트"} · {role}
+                    </span>
+                  );
+                })()}
+              </div>
             </div>
             {/* 상태 */}
             <div>
@@ -2430,7 +2445,22 @@ function TaskDetailModal({ T, task, members, onClose, onChange, onFileUpload, lo
                   </button>
                 ))}
               </div>
-              <p style={{ color:T.textMuted, fontSize:9, marginTop:3 }}>점수 배율: ×{WEIGHT_OPTS.find(w=>w.value===weight)?.mult}</p>
+              <div style={{ display:"flex", alignItems:"center", gap:8, marginTop:4 }}>
+                <p style={{ color:T.textMuted, fontSize:9 }}>점수 배율: ×{WEIGHT_OPTS.find(w=>w.value===weight)?.mult}</p>
+                {/* 담당자 리드/서포트 역할 표시 */}
+                {memberId && (() => {
+                  const member = members.find(m => m.id === memberId);
+                  const mr = member?.memberRoles || {};
+                  const isLead = !!mr.lead;
+                  const roleName = mr.lead?.name || mr.support1?.name || mr.support2?.name;
+                  if (!roleName) return null;
+                  return (
+                    <span style={{ fontSize:9, padding:"2px 7px", borderRadius:100, background:isLead?`${T.accent}18`:`${T.success}15`, color:isLead?T.accent:T.success, fontWeight:700, border:`1px solid ${isLead?T.accent:T.success}33` }}>
+                      {isLead?"🌟 리드":"🤝 서포트"} · {roleName}
+                    </span>
+                  );
+                })()}
+              </div>
             </div>
             {/* 재작업 횟수 표시 */}
             {(task.reworkCount || 0) > 0 && (
@@ -3883,6 +3913,9 @@ function ProfessorProjectView({ T, project, onBack }) {
   const overdueTotal = project.procedures.flatMap(p=>p.tasks).filter(t=>t.status!=="done"&&t.deadline&&t.deadline<today).length;
   const maxScore = Math.max(...stats.map(s=>s.totalScore), 1);
 
+  // 재작업 팝업 상태 { name, tasks:[{title,count}] }
+  const [reworkPopup, setReworkPopup] = useState(null);
+
   // 토글 상태 — 절차별 담당 분석
   const [openProcs, setOpenProcs] = useState({});
   // 추가 지표 토글
@@ -3936,7 +3969,7 @@ function ProfessorProjectView({ T, project, onBack }) {
           <table style={{ width:"100%", borderCollapse:"collapse", fontSize:12 }}>
             <thead>
               <tr style={{ borderBottom:`2px solid ${T.border}` }}>
-                {["이름","역할","담당","완료율","활동","일정","소통","전문성","종합점수","기한초과","재작업","댓글","파일"].map(h=>(
+                {["이름","역할","담당","완료율","활동","마감준수율","소통","전문성","품질","종합점수","기한초과","재작업","댓글","파일"].map(h=>(
                   <th key={h} style={{ padding:"7px 10px", color:T.textMuted, fontWeight:700, textAlign:"left", whiteSpace:"nowrap" }}>{h}</th>
                 ))}
               </tr>
@@ -3964,11 +3997,23 @@ function ProfessorProjectView({ T, project, onBack }) {
                     <td style={{ padding:"9px 10px", color:T.accent, ...SS.w700 }}>{s.scheduleScore}</td>
                     <td style={{ padding:"9px 10px", color:T.accent, ...SS.w700 }}>{s.communicationScore}</td>
                     <td style={{ padding:"9px 10px", color:T.accent, ...SS.w700 }}>{s.qualityScore}</td>
+                    <td style={{ padding:"9px 10px", color:T.accent, ...SS.w700 }}>{s.workQualityScore ?? "-"}</td>
                     <td style={{ padding:"9px 10px" }}>
                       <span style={{ padding:"2px 9px", borderRadius:100, fontSize:13, fontWeight:900, background:`${T.accent}15`, color:T.accent }}>{s.totalScore}</span>
                     </td>
                     <td style={{ padding:"9px 10px", color:s.overdue>0?T.danger:T.textMuted, fontWeight:s.overdue>0?700:400 }}>{s.overdue}</td>
-                    <td style={{ padding:"9px 10px", color:s.totalRework>0?T.warn:T.textMuted }}>{s.totalRework}</td>
+                    <td style={{ padding:"9px 10px" }}>
+                      {s.totalRework > 0 ? (
+                        <button onClick={()=>setReworkPopup({ name: s.member.name, tasks: s.reworkedTasks||[] })}
+                          style={{ background:"none", border:"none", cursor:"pointer", padding:0, fontFamily:"inherit" }}>
+                          <span style={{ color:T.warn, fontWeight:700, borderBottom:`1px dashed ${T.warn}`, fontSize:12 }}>
+                            🔄 {s.totalRework}회
+                          </span>
+                        </button>
+                      ) : (
+                        <span style={{ color:T.textMuted }}>0</span>
+                      )}
+                    </td>
                     <td style={{ padding:"9px 10px", color:T.textSub }}>{s.commentCount}</td>
                     <td style={{ padding:"9px 10px", color:T.textSub }}>{s.fileCount}</td>
                   </tr>
@@ -3978,7 +4023,7 @@ function ProfessorProjectView({ T, project, onBack }) {
           </table>
         </div>
         <p style={{ color:T.textMuted, fontSize:10, marginTop:12, lineHeight:1.6 }}>
-          * 활동=작업완료×중요도×역할가중치(리드0.8÷리드수, 서포트0.2÷서포트수) · 일정=마감준수율(10점 만점) · 소통=피드백채택×2+댓글×0.5+지원완료×1.5 · 전문성=절차가중치×작업가중치÷(1+재작업)
+          * 활동=완료작업×중요도×역할가중치 · 마감준수율=기한내완료÷전체(10점) · 소통=피드백채택×2+댓글×0.5+지원완료×1.5 · 전문성=절차가중치×작업가중치÷(1+재작업) · 품질=Σ[1/(1+재작업)]+채택피드백수
         </p>
       </div>
 
@@ -4000,8 +4045,8 @@ function ProfessorProjectView({ T, project, onBack }) {
                 background:rank===0?"linear-gradient(90deg,#f59e0b,#fbbf24)":`linear-gradient(90deg,${T.accent},${T.accentSub})`,
                 borderRadius:100 }} />
             </div>
-            <div style={{ display:"flex", gap:8, marginLeft:52, marginTop:3 }}>
-              {[["활동",s.activityScore],["일정",s.scheduleScore],["소통",s.communicationScore],["전문성",s.qualityScore]].map(([l,v])=>(
+            <div style={{ display:"flex", gap:8, marginLeft:52, marginTop:3, flexWrap:"wrap", alignItems:"center" }}>
+              {[["활동",s.activityScore],["마감준수율",s.scheduleScore],["소통",s.communicationScore],["전문성",s.qualityScore],["품질",s.workQualityScore]].map(([l,v])=>(
                 <span key={l} style={{ fontSize:9, color:T.textMuted }}>{l} <strong style={{ color:T.text }}>{v}</strong></span>
               ))}
             </div>
@@ -4076,6 +4121,34 @@ function ProfessorProjectView({ T, project, onBack }) {
                 </div>
               );
             })}
+          </div>
+        </div>
+      )}
+
+      {/* 재작업 목록 팝업 */}
+      {reworkPopup && (
+        <div onClick={()=>setReworkPopup(null)}
+          style={{ position:"fixed", inset:0, zIndex:500, background:"rgba(0,0,0,.45)", display:"flex", alignItems:"center", justifyContent:"center" }}>
+          <div onClick={e=>e.stopPropagation()}
+            style={{ background:T.surface, border:`1px solid ${T.warn}55`, borderRadius:14, padding:24, width:360, boxShadow:"0 16px 50px rgba(0,0,0,.3)" }}>
+            <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:14 }}>
+              <h3 style={{ color:T.warn, fontSize:15, fontWeight:800 }}>🔄 {reworkPopup.name}의 재작업 내역</h3>
+              <button onClick={()=>setReworkPopup(null)}
+                style={{ background:"none", border:"none", color:T.textMuted, cursor:"pointer", fontSize:18 }}>×</button>
+            </div>
+            {reworkPopup.tasks.length > 0 ? (
+              <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
+                {reworkPopup.tasks.map((r,i)=>(
+                  <div key={i} style={{ display:"flex", alignItems:"center", gap:10, padding:"10px 14px", background:`${T.warn}08`, border:`1px solid ${T.warn}33`, borderRadius:9 }}>
+                    <span style={{ fontSize:16, flexShrink:0 }}>🔄</span>
+                    <span style={{ fontSize:13, flex:1, color:T.text }}>{r.title}</span>
+                    <span style={{ fontSize:11, fontWeight:700, color:T.warn, padding:"2px 9px", borderRadius:100, background:`${T.warn}15`, flexShrink:0 }}>{r.count}회</span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p style={{ color:T.textMuted, fontSize:13, textAlign:"center", padding:"16px 0" }}>재작업 기록이 없습니다.</p>
+            )}
           </div>
         </div>
       )}
@@ -5592,7 +5665,65 @@ function OnboardScreen({ T, step, data, setData, onNext, onBack, onGoHome, login
           {step === 1 && <OStep1 T={T} data={data} setData={setData} loginName={loginName} />}
           {step === 2 && <OStep3 T={T} data={data} setData={setData} />}
           {step === 3 && <OStep4 T={T} data={data} setData={setData} />}
-          {step === 4 && <OStep5 T={T} data={data} setData={setData} />}
+          {step === 4 && (
+            <>
+              <OStep5 T={T} data={data} setData={setData} />
+              {/* 최종 요약 확인 */}
+              <div style={{ marginTop:24, background:T.surface, border:`1px solid ${T.accent}33`, borderRadius:14, padding:"18px 22px" }}>
+                <h3 style={{ color:T.accent, fontSize:13, fontWeight:800, marginBottom:12 }}>📋 프로젝트 최종 확인</h3>
+                <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
+                  {[
+                    ["프로젝트명", data.projectName || "미입력"],
+                    ["과목명",    data.courseName  || "미입력"],
+                    ["대주제",    data.topic       || "미입력"],
+                    ["기간",      `${data.startDate||"?"} ~ ${data.endDate||"?"}`],
+                    ["지도교수",  data.advisorName || data.advisorUsername || "미지정"],
+                  ].map(([k,v]) => (
+                    <div key={k} style={{ display:"flex", gap:10, paddingBottom:7, borderBottom:`1px solid ${T.border}` }}>
+                      <span style={{ color:T.textMuted, fontSize:12, minWidth:72, flexShrink:0 }}>{k}</span>
+                      <span style={{ color:T.text, fontSize:12, fontWeight:k==="프로젝트명"?700:400 }}>{v}</span>
+                    </div>
+                  ))}
+                  <div style={{ display:"flex", gap:10, paddingBottom:7, borderBottom:`1px solid ${T.border}` }}>
+                    <span style={{ color:T.textMuted, fontSize:12, minWidth:72, flexShrink:0 }}>팀원</span>
+                    <div style={{ display:"flex", flexWrap:"wrap", gap:4 }}>
+                      {(data.members||[]).length > 0
+                        ? (data.members||[]).map(m => (
+                          <span key={m.id} style={{ fontSize:11, padding:"1px 7px", borderRadius:100, background:`${T.accent}15`, color:T.accent }}>{m.name}</span>
+                        ))
+                        : <span style={{ color:T.textMuted, fontSize:12 }}>미초대</span>}
+                    </div>
+                  </div>
+                  <div style={{ display:"flex", gap:10, paddingBottom:7, borderBottom:`1px solid ${T.border}` }}>
+                    <span style={{ color:T.textMuted, fontSize:12, minWidth:72, flexShrink:0 }}>절차</span>
+                    <span style={{ color:T.text, fontSize:12 }}>
+                      {(data.procedures||[]).length > 0 ? (data.procedures||[]).map(p=>p.name).join(" → ") : "미설정"}
+                    </span>
+                  </div>
+                  {/* 역할 배정 요약 */}
+                  <div style={{ display:"flex", gap:10 }}>
+                    <span style={{ color:T.textMuted, fontSize:12, minWidth:72, flexShrink:0 }}>역할 배정</span>
+                    <div style={{ display:"flex", flexDirection:"column", gap:3 }}>
+                      {(data.members||[]).map(m => {
+                        const a = (data.roleAssignments||{})[m.id] || {};
+                        const roles = data.roles || BASE_ROLES.map(r=>({...r}));
+                        const lead = roles.find(r=>r.id===a.lead);
+                        const supports = [a.support1, a.support2, a.support3].filter(Boolean).map(id=>roles.find(r=>r.id===id)).filter(Boolean);
+                        return (
+                          <div key={m.id} style={{ display:"flex", alignItems:"center", gap:5 }}>
+                            <span style={{ fontSize:11, color:T.textSub, minWidth:60 }}>{m.name}</span>
+                            {lead && <span style={{ fontSize:9, padding:"1px 6px", borderRadius:100, background:`${T.accent}18`, color:T.accent, fontWeight:700 }}>🌟 리드 {lead.icon} {lead.name}</span>}
+                            {supports.map((s,i) => <span key={i} style={{ fontSize:9, padding:"1px 6px", borderRadius:100, background:`${T.success}15`, color:T.success, fontWeight:700 }}>🤝 {s.icon} {s.name}</span>)}
+                            {!lead && supports.length===0 && <span style={{ fontSize:9, color:T.textMuted }}>미배정</span>}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
           <div style={{ display: "flex", gap: 10, marginTop: 28 }}>
             <button onClick={onBack} disabled={loading} style={{ padding: "11px 24px", background: T.surfaceHover, border: `1px solid ${T.border2}`, borderRadius: 8, color: T.textSub, fontSize: 13, cursor: loading ? "default" : "pointer", fontFamily: "inherit", fontWeight: 600 }}>← 이전</button>
             <button onClick={onNext} disabled={loading} style={{ flex: 1, padding: "11px 24px", border: "none", borderRadius: 8, background: loading ? T.border2 : `linear-gradient(135deg,${T.accent},${T.accentSub})`, color: loading ? T.textMuted : "#fff", fontSize: 13, fontWeight: 700, cursor: loading ? "default" : "pointer", fontFamily: "inherit" }}>
@@ -6015,103 +6146,149 @@ function MemberSearchInput({ T, members, onAdd, myName }) {
 }
 
 function OStep3({ T, data, setData }) {
-  const [ideaInp, setIdeaInp] = useState("");
-  const [aiLoading, setAiLoading] = useState(false);
+  const [ideaInp,       setIdeaInp]       = useState("");
+  const [aiLoading,     setAiLoading]     = useState(false);
   const [aiSuggestions, setAiSuggestions] = useState([]);
+  const [memo,          setMemo]          = useState(data.stepMemo || "");
+  const [votes,         setVotes]         = useState(data.ideaVotes || {});
+  const isComposing = useRef(false);
   const ideas = data.ideas || [];
 
+  const saveMemo  = (v) => { setMemo(v);  setData(d=>({...d, stepMemo:v})); };
+  const saveVotes = (v) => { setVotes(v); setData(d=>({...d, ideaVotes:v})); };
+  const vote   = (key) => saveVotes({...votes, [key]:(votes[key]||0)+1});
+  const unvote = (key) => { const n={...votes}; if(n[key]>0) n[key]--; saveVotes(n); };
+
   const addIdea = () => {
-    if (!ideaInp.trim()) return;
-    setData(d => ({ ...d, ideas: [...(d.ideas || []), { id: uid(), text: ideaInp.trim() }] }));
+    if (!ideaInp.trim() || isComposing.current) return;
+    setData(d=>({...d, ideas:[...(d.ideas||[]),{id:uid(),text:ideaInp.trim()}]}));
     setIdeaInp("");
   };
 
-  // 아이디어 1개 이상이면 AI 정제 가능 — 단일 주제도 디벨롭
   const washIdeas = async () => {
     if (ideas.length === 0) return;
     setAiLoading(true); setAiSuggestions([]);
-    const projectNameCtx = data.projectName ? `프로젝트 이름: "${data.projectName}"` : "";
+    const nameCtx = data.projectName ? `프로젝트 이름: "${data.projectName}"\n` : "";
+    const memoCtx = memo.trim() ? `\n[교수님 지침 / 방향성]\n${memo.trim()}\n` : "";
     try {
       const { text } = await callClaude({
-        prompt: ideas.length === 1
-          ? `다음 아이디어를 바탕으로 프로젝트 대주제 후보 3개를 추천해줘. 각 후보는 기존 아이디어를 더 구체적으로 발전시킨 한 문장이어야 해. 반드시 아래 JSON 형식만 출력해:\n{"suggestions":["후보1","후보2","후보3"]}\n\n${projectNameCtx}\n아이디어: ${ideas[0].text}`
-          : `다음 아이디어들을 바탕으로 프로젝트 대주제 후보 3개를 추천해줘. 각 후보는 명확하고 구체적인 한 문장이어야 해. 반드시 아래 JSON 형식만 출력해:\n{"suggestions":["후보1","후보2","후보3"]}\n\n${projectNameCtx}\n아이디어 목록:\n${ideas.map(i=>i.text).join("\n")}`,
+        prompt: `다음 아이디어들을 바탕으로 프로젝트 대주제 후보 3개를 추천해줘.\n서로 방향이 다른 후보를 제안해줘 (넓은 주제 / 좁은 주제 / 융합 주제). 각 후보는 한 문장.\n반드시 JSON만 출력: {"suggestions":["후보1","후보2","후보3"]}\n\n${nameCtx}${memoCtx}아이디어 목록:\n${ideas.map(i=>i.text).join("\n")}`,
         maxTokens: 1000,
       });
-      const parsed = JSON.parse(text.replace(/```json|```/g, "").trim());
+      const parsed = JSON.parse(text.replace(/```json|```/g,"").trim());
       setAiSuggestions(parsed.suggestions || []);
     } catch { setAiSuggestions(["AI 추천 실패 — 직접 입력해주세요"]); }
     finally { setAiLoading(false); }
   };
 
-  // 전체 리셋
   const resetAll = () => {
     setAiSuggestions([]);
-    setData(d => ({ ...d, ideas: [], topic: "" }));
+    setData(d=>({...d, ideas:[], topic:"", ideaVotes:{}}));
+    setVotes({});
   };
+
+  const VoteBadge = ({ vkey }) => {
+    const cnt = votes[vkey] || 0;
+    return (
+      <div style={{ display:"flex", alignItems:"center", gap:3, flexShrink:0 }}>
+        <button onClick={e=>{ e.stopPropagation(); vote(vkey); }}
+          style={{ padding:"2px 8px", background:`${T.success}15`, border:`1px solid ${T.success}44`, borderRadius:100, color:T.success, fontSize:10, fontWeight:700, cursor:"pointer", fontFamily:"inherit" }}>
+          👍
+        </button>
+        {cnt > 0 && (
+          <>
+            <span style={{ fontSize:11, fontWeight:700, color:T.success, minWidth:14, textAlign:"center" }}>{cnt}</span>
+            <button onClick={e=>{ e.stopPropagation(); unvote(vkey); }}
+              style={{ padding:"2px 6px", background:"transparent", border:`1px solid ${T.border2}`, borderRadius:100, color:T.textMuted, fontSize:9, cursor:"pointer", fontFamily:"inherit" }}>−</button>
+          </>
+        )}
+      </div>
+    );
+  };
+
   return (
     <div>
-      <SH T={T} n={3} title="대주제를 설정하세요 💡" sub="아이디어를 모아 워싱한 뒤, 최종 대주제를 선택하거나 직접 입력하세요." />
-      <div style={{ background: T.surfaceHover, border: `1px solid ${T.border2}`, borderRadius: 12, padding: "14px 16px", marginBottom: 20 }}>
-        <div style={{ display:"flex", alignItems:"center", justifyContent: "space-between", marginBottom: 10 }}>
-          <p style={{ color: T.text, fontSize: 12, fontWeight: 700 }}>💭 아이디어 워싱</p>
-          {(ideas.length > 0 || aiSuggestions.length > 0) && (
-            <button onClick={resetAll}
-              style={{ padding: "3px 10px", background: `${T.danger}12`, border: `1px solid ${T.danger}33`, borderRadius: 6, color: T.danger, fontSize: 10, cursor: "pointer", fontFamily: "inherit", fontWeight: 600 }}>
+      <SH T={T} n={3} title="대주제를 설정하세요 💡"
+        sub="아이디어를 입력하고 👍 투표로 방향을 좁혀보세요. 교수님 지침도 함께 입력하면 AI가 더 정확한 주제를 추천합니다." />
+
+      {/* 교수님 지침 / 메모 */}
+      <div style={{ background:T.surfaceHover, border:`1px solid ${T.border2}`, borderRadius:12, padding:"14px 16px", marginBottom:16 }}>
+        <p style={{ color:T.text, fontSize:12, fontWeight:700, marginBottom:8 }}>
+          📋 교수님 지침 / 프로젝트 방향성
+          <span style={{ color:T.textMuted, fontWeight:400, marginLeft:6 }}>(선택 — AI 추천에 반영됩니다)</span>
+        </p>
+        <textarea value={memo} onChange={e=>saveMemo(e.target.value)}
+          placeholder={`교수님이 제시한 조건, 방향성, 제약 사항 등을 입력하세요.\n예: "소비자 행동 분석을 주제로 하되, 실제 데이터를 활용할 것"`}
+          rows={3}
+          style={{ width:"100%", padding:"10px 12px", background:T.surface, border:`1px solid ${T.border2}`, borderRadius:8, color:T.text, fontSize:12, outline:"none", resize:"vertical", fontFamily:"inherit", boxSizing:"border-box" }} />
+        {memo.trim() && <p style={{ color:T.success, fontSize:10, marginTop:5 }}>✅ AI 주제 추천 시 이 내용이 반영됩니다.</p>}
+      </div>
+
+      {/* 아이디어 브레인스토밍 */}
+      <div style={{ background:T.surfaceHover, border:`1px solid ${T.border2}`, borderRadius:12, padding:"14px 16px", marginBottom:20 }}>
+        <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:10 }}>
+          <p style={{ color:T.text, fontSize:12, fontWeight:700 }}>💭 아이디어 브레인스토밍</p>
+          {(ideas.length>0||aiSuggestions.length>0) && (
+            <button onClick={resetAll} style={{ padding:"3px 10px", background:`${T.danger}12`, border:`1px solid ${T.danger}33`, borderRadius:6, color:T.danger, fontSize:10, cursor:"pointer", fontFamily:"inherit", fontWeight:600 }}>
               🔄 전체 초기화
             </button>
           )}
         </div>
-        <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
-          <input value={ideaInp} onChange={e => setIdeaInp(e.target.value)} onKeyDown={e => e.key === "Enter" && addIdea()} placeholder="주제 아이디어 입력 후 Enter"
-            style={{ flex: 1, padding: "10px 13px", background: T.surface, border: `1px solid ${T.border2}`, borderRadius: 8, color: T.text, fontSize: 13, outline: "none", fontFamily: "inherit" }} />
-          <button onClick={addIdea} style={{ padding: "10px 16px", background: T.accent, border: "none", borderRadius: 8, color: "#fff", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>추가</button>
+        <div style={{ display:"flex", gap:8, marginBottom:8 }}>
+          <input value={ideaInp} onChange={e=>setIdeaInp(e.target.value)}
+            onCompositionStart={()=>isComposing.current=true}
+            onCompositionEnd={()=>{ isComposing.current=false; }}
+            onKeyDown={e=>{ if(e.key==="Enter"&&!isComposing.current) addIdea(); }}
+            placeholder="키워드나 아이디어 입력 (예: 소비자 행동 분석, SWOT 분석)"
+            style={{ flex:1, padding:"10px 13px", background:T.surface, border:`1px solid ${T.border2}`, borderRadius:8, color:T.text, fontSize:13, outline:"none", fontFamily:"inherit" }} />
+          <button onClick={addIdea} style={{ padding:"10px 16px", background:T.accent, border:"none", borderRadius:8, color:"#fff", fontSize:13, fontWeight:700, cursor:"pointer", fontFamily:"inherit" }}>추가</button>
         </div>
+        <p style={{ color:T.textMuted, fontSize:10, marginBottom:10 }}>💡 클릭하면 대주제로 선택됩니다. 👍 버튼으로 마음에 드는 아이디어에 투표하세요. 득표 많은 순으로 정렬됩니다.</p>
+
         {ideas.length === 0 ? (
-          <p style={{ color: T.textMuted, fontSize: 12, textAlign: "center", padding: "12px 0" }}>아이디어를 입력해보세요</p>
+          <p style={{ color:T.textMuted, fontSize:12, textAlign:"center", padding:"12px 0" }}>아이디어를 입력해보세요</p>
         ) : (
-          <div style={{ display:"flex", flexDirection:"column", gap: 7 }}>
-            {ideas.map(idea => {
+          <div style={{ display:"flex", flexDirection:"column", gap:7 }}>
+            {[...ideas].sort((a,b)=>(votes[b.id]||0)-(votes[a.id]||0)).map(idea=>{
               const sel = data.topic === idea.text;
               return (
-                <div key={idea.id}
-                  onClick={() => setData(d => ({ ...d, topic: idea.text }))}
-                  style={{ display:"flex", alignItems:"center", gap: 8, padding: "10px 13px", background: sel ? `${T.accent}12` : T.surface, border: `1px solid ${sel ? T.accent : T.border2}`, borderRadius: 10, cursor: "pointer", transition: "all .15s" }}>
-                  <span style={{ fontSize: 15, flexShrink: 0 }}>💡</span>
-                  <span style={{ flex: 1, color: sel ? T.accent : T.text, fontSize: 13, fontWeight: sel ? 700 : 400 }}>{idea.text}</span>
-                  {sel && <span style={{ color: T.accent, fontSize: 10, fontWeight: 700, flexShrink: 0 }}>✓ 선택</span>}
-                  <button onClick={e => {
-                    e.stopPropagation();
-                    const remaining = ideas.filter(x => x.id !== idea.id);
-                    // 아이디어 목록이 비워지면 AI 결과도 초기화
-                    if (remaining.length === 0) setAiSuggestions([]);
-                    setData(d => ({ ...d, ideas: remaining, topic: data.topic === idea.text ? "" : data.topic }));
-                  }}
-                    style={{ background: "none", border: "none", color: T.textMuted, cursor: "pointer", padding: 2, fontSize: 14 }}
-                    onMouseEnter={e => e.currentTarget.style.color = T.danger}
-                    onMouseLeave={e => e.currentTarget.style.color = T.textMuted}>×</button>
+                <div key={idea.id} onClick={()=>setData(d=>({...d,topic:idea.text}))}
+                  style={{ display:"flex", alignItems:"center", gap:8, padding:"10px 13px", background:sel?`${T.accent}12`:T.surface, border:`1px solid ${sel?T.accent:T.border2}`, borderRadius:10, cursor:"pointer", transition:"all .15s" }}>
+                  <span style={{ fontSize:15, flexShrink:0 }}>💡</span>
+                  <span style={{ flex:1, color:sel?T.accent:T.text, fontSize:13, fontWeight:sel?700:400 }}>{idea.text}</span>
+                  {sel && <span style={{ color:T.accent, fontSize:10, fontWeight:700, flexShrink:0 }}>✓ 선택</span>}
+                  <VoteBadge vkey={idea.id} />
+                  <button onClick={e=>{ e.stopPropagation();
+                    const rem=ideas.filter(x=>x.id!==idea.id);
+                    if(rem.length===0) setAiSuggestions([]);
+                    setData(d=>({...d,ideas:rem,topic:data.topic===idea.text?"":data.topic}));
+                  }} style={{ background:"none", border:"none", color:T.textMuted, cursor:"pointer", padding:2, fontSize:14 }}
+                    onMouseEnter={e=>e.currentTarget.style.color=T.danger}
+                    onMouseLeave={e=>e.currentTarget.style.color=T.textMuted}>×</button>
                 </div>
               );
             })}
           </div>
         )}
-        {/* AI 주제 정제하기 — 아이디어 1개 이상이면 활성화 */}
+
         {ideas.length >= 1 && (
-          <div style={{ marginTop: 14 }}>
+          <div style={{ marginTop:14 }}>
             <button onClick={washIdeas} disabled={aiLoading}
-              style={{ width: "100%", padding: "10px 0", background: aiLoading ? T.border2 : `linear-gradient(135deg,${T.accent},${T.accentSub})`, border: "none", borderRadius: 9, color: aiLoading ? T.textMuted : "#fff", fontSize: 13, fontWeight: 700, cursor: aiLoading ? "default" : "pointer", fontFamily: "inherit", display:"flex", alignItems:"center", justifyContent: "center", gap: 7 }}>
-              {aiLoading ? "🤖 AI 분석 중..." : "✨ AI로 주제 정제하기"}
+              style={{ width:"100%", padding:"10px 0", background:aiLoading?T.border2:`linear-gradient(135deg,${T.accent},${T.accentSub})`, border:"none", borderRadius:9, color:aiLoading?T.textMuted:"#fff", fontSize:13, fontWeight:700, cursor:aiLoading?"default":"pointer", fontFamily:"inherit", display:"flex", alignItems:"center", justifyContent:"center", gap:7 }}>
+              {aiLoading ? "🤖 AI 분석 중..." : `✨ AI로 주제 정제하기${memo.trim()?" (지침 반영)":""}`}
             </button>
             {aiSuggestions.length > 0 && (
-              <div style={{ marginTop: 12 }}>
-                <p style={{ color: T.textSub, fontSize: 11, fontWeight: 700, marginBottom: 8 }}>🤖 AI 추천 주제</p>
-                <div style={{ display:"flex", flexDirection:"column", gap: 7 }}>
-                  {aiSuggestions.map((s, i) => (
-                    <div key={i} onClick={() => setData(d => ({ ...d, topic: s }))}
-                      style={{ padding: "10px 14px", background: data.topic === s ? `${T.accent}15` : T.surface, border: `1px solid ${data.topic === s ? T.accent : T.border2}`, borderRadius: 9, cursor: "pointer", display:"flex", alignItems:"center", gap: 8, transition: "all .15s" }}>
-                      <span style={{ fontSize: 14 }}>🎯</span>
-                      <span style={{ color: data.topic === s ? T.accent : T.text, fontSize: 13, fontWeight: data.topic === s ? 700 : 400, flex: 1 }}>{s}</span>
-                      {data.topic === s && <span style={{ color: T.accent, fontSize: 11, fontWeight: 700 }}>✓ 선택됨</span>}
+              <div style={{ marginTop:12 }}>
+                <p style={{ color:T.textSub, fontSize:11, fontWeight:700, marginBottom:4 }}>🤖 AI 추천 주제</p>
+                <p style={{ color:T.textMuted, fontSize:10, marginBottom:8 }}>넓은 주제 / 좁은 주제 / 융합 주제 방향으로 추천됩니다</p>
+                <div style={{ display:"flex", flexDirection:"column", gap:7 }}>
+                  {aiSuggestions.map((s,i)=>(
+                    <div key={i} onClick={()=>setData(d=>({...d,topic:s}))}
+                      style={{ padding:"10px 14px", background:data.topic===s?`${T.accent}15`:T.surface, border:`1px solid ${data.topic===s?T.accent:T.border2}`, borderRadius:9, cursor:"pointer", display:"flex", alignItems:"center", gap:8, transition:"all .15s" }}>
+                      <span style={{ fontSize:14 }}>🎯</span>
+                      <span style={{ color:data.topic===s?T.accent:T.text, fontSize:13, fontWeight:data.topic===s?700:400, flex:1 }}>{s}</span>
+                      {data.topic===s && <span style={{ color:T.accent, fontSize:11, fontWeight:700 }}>✓ 선택됨</span>}
+                      <VoteBadge vkey={`ai_${i}`} />
                     </div>
                   ))}
                 </div>
@@ -6120,13 +6297,16 @@ function OStep3({ T, data, setData }) {
           </div>
         )}
       </div>
-      <label style={{ display:"block", color:T.textSub, fontSize:12, marginBottom:6, fontWeight:600 }}>최종 대주제 {data.topic && <span style={{ color: T.accent }}>✓</span>}</label>
-      <input value={data.topic || ""} onChange={e => setData(d => ({ ...d, topic: e.target.value }))} placeholder="아이디어를 클릭하거나 직접 입력하세요"
-        style={{ width: "100%", padding: "12px 14px", background: T.surfaceHover, border: `1px solid ${data.topic ? T.accent : T.border2}`, borderRadius: 10, color: T.text, fontSize: 14, fontWeight: data.topic ? 700 : 400, outline: "none", boxSizing: "border-box", fontFamily: "inherit" }} />
+
+      <label style={{ display:"block", color:T.textSub, fontSize:12, marginBottom:6, fontWeight:600 }}>
+        최종 대주제 {data.topic && <span style={{ color:T.accent }}>✓</span>}
+      </label>
+      <input value={data.topic||""} onChange={e=>setData(d=>({...d,topic:e.target.value}))}
+        placeholder="아이디어를 클릭하거나 직접 입력하세요"
+        style={{ width:"100%", padding:"12px 14px", background:T.surfaceHover, border:`1px solid ${data.topic?T.accent:T.border2}`, borderRadius:10, color:T.text, fontSize:14, fontWeight:data.topic?700:400, outline:"none", boxSizing:"border-box", fontFamily:"inherit" }} />
     </div>
   );
 }
-
 // ─── OSTEP4: DAG 플로우차트 에디터 ───────────────────────────────
 // 데이터 구조 (data.flowGraph):
 //   nodes: [{ id, procId, x, y }]   — 캔버스 위 노드 위치
@@ -6788,18 +6968,21 @@ function OStep5({ T, data, setData }) {
   const roles   = data.roles || BASE_ROLES.map(r => ({ ...r }));
   const members = data.members || [];
   const assigns = data.roleAssignments || {};
-  // 멤버별 서포트 슬롯 개수 (기본 2)
   const [supportCounts, setSupportCounts] = useState({});
   const [showRoleInp,   setShowRoleInp]   = useState(false);
   const [roleInp,       setRoleInp]       = useState("");
-  const [editingEmoji,  setEditingEmoji]  = useState(null); // 이모지 편집 중인 role id
+  const [editingEmoji,  setEditingEmoji]  = useState(null);
   const [emojiInp,      setEmojiInp]      = useState("");
+  const [aiLoading,     setAiLoading]     = useState(false);
+  const [aiWorkload,    setAiWorkload]    = useState(data.aiWorkload || null);
   const ROLE_COLORS = ["#6366f1","#10b981","#f59e0b","#ec4899","#3b82f6","#ef4444","#8b5cf6","#f97316"];
   const EMOJI_PRESETS = ["⭐","🔥","💡","🎯","🛠️","📊","🎤","🖥️","🔍","🏆","✍️","🤝","🎨","📋","⚙️","🚀"];
 
   const getSupportCount = mId => supportCounts[mId] ?? 2;
 
-  const upd = (mId, key, rId) => setData(d => ({ ...d, roleAssignments: { ...d.roleAssignments, [mId]: { ...(d.roleAssignments?.[mId] || {}), [key]: rId } } }));
+  const upd = (mId, key, rId) => setData(d => ({
+    ...d, roleAssignments: { ...d.roleAssignments, [mId]: { ...(d.roleAssignments?.[mId] || {}), [key]: rId } }
+  }));
 
   const addRole = () => {
     const name = roleInp.trim(); if (!name) return;
@@ -6814,18 +6997,16 @@ function OStep5({ T, data, setData }) {
       Object.keys(a).forEach(k => { if (a[k] === roleId) delete a[k]; });
       newAssigns[mId] = a;
     });
-    setData(d => ({ ...d, roles: (d.roles || BASE_ROLES.map(x => ({ ...x }))).filter(r => r.id !== roleId), roleAssignments: newAssigns }));
+    setData(d => ({ ...d, roles: (d.roles || BASE_ROLES.map(x => ({...x}))).filter(r => r.id !== roleId), roleAssignments: newAssigns }));
   };
   const updateRoleEmoji = (roleId, emoji) => {
-    setData(d => ({ ...d, roles: (d.roles || BASE_ROLES.map(x => ({ ...x }))).map(r => r.id === roleId ? { ...r, icon: emoji } : r) }));
+    setData(d => ({ ...d, roles: (d.roles || BASE_ROLES.map(x => ({...x}))).map(r => r.id === roleId ? { ...r, icon: emoji } : r) }));
     setEditingEmoji(null); setEmojiInp("");
   };
-
   const addSupport = mId => setSupportCounts(c => ({ ...c, [mId]: (c[mId] ?? 2) + 1 }));
   const removeSupport = mId => {
     const cur = getSupportCount(mId);
     if (cur <= 0) return;
-    // 마지막 서포트 슬롯 값도 제거
     const key = `support${cur}`;
     const newAssigns = { ...assigns, [mId]: { ...(assigns[mId] || {}) } };
     delete newAssigns[mId][key];
@@ -6833,128 +7014,220 @@ function OStep5({ T, data, setData }) {
     setSupportCounts(c => ({ ...c, [mId]: cur - 1 }));
   };
 
+  // AI 작업량/난이도 추천
+  const getAiWorkload = async () => {
+    if (!roles.length || !members.length) return;
+    setAiLoading(true);
+    try {
+      const procs = (data.procedures || []).map(p => p.name);
+      const roleNames = roles.map(r => r.name);
+      const { text } = await callClaude({
+        prompt: `프로젝트 대주제: "${data.topic || "미설정"}"
+절차: ${procs.join(", ") || "미설정"}
+역할 목록: ${roleNames.join(", ")}
+
+위 정보를 바탕으로 각 역할의 예상 작업량(상/중/하)과 난이도(상/중/하), 한 줄 설명을 추천해줘.
+반드시 JSON만 출력: {"roles":[{"name":"역할명","workload":"상","difficulty":"중","desc":"한 줄 설명"}]}`,
+        maxTokens: 800,
+      });
+      const parsed = JSON.parse(text.replace(/```json|```/g,"").trim());
+      const result = parsed.roles || [];
+      setAiWorkload(result);
+      setData(d => ({ ...d, aiWorkload: result }));
+    } catch { }
+    finally { setAiLoading(false); }
+  };
+
+  // 멤버의 현재 배정된 리드/서포트 역할 요약
+  const getMemberRoleSummary = (mId) => {
+    const a = assigns[mId] || {};
+    const leadRole = roles.find(r => r.id === a.lead);
+    const supports = Array.from({length: getSupportCount(mId)}, (_,i) => roles.find(r => r.id === a[`support${i+1}`])).filter(Boolean);
+    return { leadRole, supports };
+  };
+
   return (
     <div>
-      <SH T={T} n={5} title="역할을 분담하세요 🎭" sub="리드 역할과 서포트 역할을 팀원별로 지정하세요. 서포트 슬롯은 자유롭게 추가/제거 가능합니다." />
+      <SH T={T} n={5} title="역할을 분담하세요 🎭"
+        sub="리드(주도적 역할)와 서포트(보조 역할)를 지정하세요. AI로 역할별 작업량·난이도를 추천받을 수 있습니다." />
 
-      {/* 지도교수/과목명 설정 확인 요약 */}
+      {/* 지도교수 확인 */}
       {(data.advisorAccountId || data.advisorUsername || data.courseName) && (
-        <div style={{ marginBottom:16, padding:"12px 16px", background: data.advisorAccountId ? `${T.success}08` : `${T.warn}08`, border:`1px solid ${data.advisorAccountId ? T.success+"33" : T.warn+"55"}`, borderRadius:10, display:"flex", alignItems:"center", gap:10 }}>
-          <span style={{ fontSize:18 }}>{data.advisorAccountId ? "✅" : "⚠️"}</span>
+        <div style={{ marginBottom:16, padding:"12px 16px", background: data.advisorAccountId?`${T.success}08`:`${T.warn}08`, border:`1px solid ${data.advisorAccountId?T.success+"33":T.warn+"55"}`, borderRadius:10, display:"flex", alignItems:"center", gap:10 }}>
+          <span style={{ fontSize:18 }}>{data.advisorAccountId?"✅":"⚠️"}</span>
           <div style={{ flex:1 }}>
             {data.advisorAccountId
-              ? <p style={{ color:T.text, fontSize:12, fontWeight:700 }}>
-                  지도교수: {data.advisorName || data.advisorUsername}
-                  {data.courseName && <span style={{ marginLeft:8, padding:"2px 8px", background:`${T.accent}15`, color:T.accent, borderRadius:100, fontSize:11 }}>📚 {data.courseName}</span>}
+              ? <p style={{ color:T.text, fontSize:12, fontWeight:700 }}>지도교수: {data.advisorName||data.advisorUsername}
+                  {data.courseName&&<span style={{ marginLeft:8, padding:"2px 8px", background:`${T.accent}15`, color:T.accent, borderRadius:100, fontSize:11 }}>📚 {data.courseName}</span>}
                 </p>
-              : <p style={{ color:T.warn, fontSize:12, fontWeight:700 }}>
-                  교수 ID "{data.advisorUsername}" 입력됨 — 프로젝트 생성 시 자동으로 연결됩니다.
-                  {data.courseName && <span style={{ marginLeft:8, padding:"2px 8px", background:`${T.accent}15`, color:T.accent, borderRadius:100, fontSize:11 }}>📚 {data.courseName}</span>}
-                </p>
-            }
+              : <p style={{ color:T.warn, fontSize:12, fontWeight:700 }}>교수 ID "{data.advisorUsername}" 입력됨 — 생성 시 자동 연결
+                  {data.courseName&&<span style={{ marginLeft:8, padding:"2px 8px", background:`${T.accent}15`, color:T.accent, borderRadius:100, fontSize:11 }}>📚 {data.courseName}</span>}
+                </p>}
           </div>
         </div>
       )}
 
       {/* 역할 목록 */}
-      <div style={{ background: T.surfaceHover, border: `1px solid ${T.border2}`, borderRadius: 12, padding: "13px 14px", marginBottom: 20 }}>
-        <p style={{ color: T.textSub, fontSize: 11, fontWeight: 700, marginBottom: 10, textTransform: "uppercase", letterSpacing: .5 }}>역할 목록</p>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 7, marginBottom: 10 }}>
+      <div style={{ background:T.surfaceHover, border:`1px solid ${T.border2}`, borderRadius:12, padding:"13px 14px", marginBottom:16 }}>
+        <p style={{ color:T.textSub, fontSize:11, fontWeight:700, marginBottom:10, textTransform:"uppercase", letterSpacing:.5 }}>역할 목록</p>
+        <div style={{ display:"flex", flexWrap:"wrap", gap:7, marginBottom:10 }}>
           {roles.map(r => (
-            <span key={r.id} style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "5px 8px 5px 10px", background: `${r.color}18`, border: `1px solid ${r.color}55`, borderRadius: 100, color: r.color, fontSize: 12, fontWeight: 600 }}>
-              {/* 이모지 클릭 → 편집 */}
-              <button onClick={() => { setEditingEmoji(r.id); setEmojiInp(r.icon); }}
-                style={{ ...SS.btnReset, fontSize: 14, lineHeight: 1 }}
-                title="이모지 변경">
-                {r.icon}
-              </button>
+            <span key={r.id} style={{ display:"inline-flex", alignItems:"center", gap:5, padding:"5px 8px 5px 10px", background:`${r.color}18`, border:`1px solid ${r.color}55`, borderRadius:100, color:r.color, fontSize:12, fontWeight:600 }}>
+              <button onClick={()=>{ setEditingEmoji(r.id); setEmojiInp(r.icon); }} style={{ ...SS.btnReset, fontSize:14, lineHeight:1 }} title="이모지 변경">{r.icon}</button>
               {r.name}
-              <button onClick={() => deleteRole(r.id)} style={{ width: 15, height: 15, borderRadius: "50%", background: `${r.color}30`, border: "none", color: r.color, cursor: "pointer", padding: 0, display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 10 }}
-                onMouseEnter={e => { e.currentTarget.style.background = T.danger+"33"; e.currentTarget.style.color = T.danger; }}
-                onMouseLeave={e => { e.currentTarget.style.background = `${r.color}30`; e.currentTarget.style.color = r.color; }}>×</button>
+              <button onClick={()=>deleteRole(r.id)} style={{ width:15, height:15, borderRadius:"50%", background:`${r.color}30`, border:"none", color:r.color, cursor:"pointer", padding:0, display:"inline-flex", alignItems:"center", justifyContent:"center", fontSize:10 }}
+                onMouseEnter={e=>{ e.currentTarget.style.background=T.danger+"33"; e.currentTarget.style.color=T.danger; }}
+                onMouseLeave={e=>{ e.currentTarget.style.background=`${r.color}30`; e.currentTarget.style.color=r.color; }}>×</button>
             </span>
           ))}
         </div>
-
-        {/* 이모지 편집 팝업 */}
         {editingEmoji && (
-          <div style={{ padding: "12px 14px", background: T.surface, border: `1px solid ${T.accent}`, borderRadius: 10, marginBottom: 10 }}>
-            <p style={{ color: T.textSub, fontSize: 11, fontWeight: 700, marginBottom: 8 }}>이모지 선택</p>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 10 }}>
+          <div style={{ padding:"12px 14px", background:T.surface, border:`1px solid ${T.accent}`, borderRadius:10, marginBottom:10 }}>
+            <p style={{ color:T.textSub, fontSize:11, fontWeight:700, marginBottom:8 }}>이모지 선택</p>
+            <div style={{ display:"flex", flexWrap:"wrap", gap:6, marginBottom:10 }}>
               {EMOJI_PRESETS.map(e => (
-                <button key={e} onClick={() => updateRoleEmoji(editingEmoji, e)}
-                  style={{ width: 34, height: 34, fontSize: 18, background: T.surfaceHover, border: `1px solid ${T.border2}`, borderRadius: 8, cursor: "pointer" }}>
-                  {e}
-                </button>
+                <button key={e} onClick={()=>updateRoleEmoji(editingEmoji,e)} style={{ width:34, height:34, fontSize:18, background:T.surfaceHover, border:`1px solid ${T.border2}`, borderRadius:8, cursor:"pointer" }}>{e}</button>
               ))}
             </div>
-            <div style={{ display: "flex", gap: 7 }}>
-              <input autoFocus value={emojiInp} onChange={e => setEmojiInp(e.target.value)} placeholder="직접 입력"
-                style={{ width: 60, padding: "6px 10px", background: T.surfaceHover, border: `1px solid ${T.border2}`, borderRadius: 7, color: T.text, fontSize: 14, outline: "none", fontFamily: "inherit", textAlign: "center" }} />
-              <button onClick={() => updateRoleEmoji(editingEmoji, emojiInp || "⭐")} style={{ padding: "6px 13px", background: T.accent, border: "none", borderRadius: 7, color: "#fff", fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>적용</button>
-              <button onClick={() => setEditingEmoji(null)} style={{ padding: "6px 11px", background: T.surfaceHover, border: `1px solid ${T.border2}`, borderRadius: 7, color: T.textSub, fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>취소</button>
+            <div style={{ display:"flex", gap:7 }}>
+              <input autoFocus value={emojiInp} onChange={e=>setEmojiInp(e.target.value)} placeholder="직접 입력"
+                style={{ width:60, padding:"6px 10px", background:T.surfaceHover, border:`1px solid ${T.border2}`, borderRadius:7, color:T.text, fontSize:14, outline:"none", fontFamily:"inherit", textAlign:"center" }} />
+              <button onClick={()=>updateRoleEmoji(editingEmoji,emojiInp||"⭐")} style={{ padding:"6px 13px", background:T.accent, border:"none", borderRadius:7, color:"#fff", fontSize:12, fontWeight:700, cursor:"pointer", fontFamily:"inherit" }}>적용</button>
+              <button onClick={()=>setEditingEmoji(null)} style={{ padding:"6px 11px", background:T.surfaceHover, border:`1px solid ${T.border2}`, borderRadius:7, color:T.textSub, fontSize:12, cursor:"pointer", fontFamily:"inherit" }}>취소</button>
             </div>
           </div>
         )}
-
         {showRoleInp ? (
-          <div style={{ display: "flex", gap: 7 }}>
-            <input autoFocus value={roleInp} onChange={e => setRoleInp(e.target.value)}
-              onKeyDown={e => { if (e.key === "Enter") addRole(); if (e.key === "Escape") { setShowRoleInp(false); setRoleInp(""); } }}
+          <div style={{ display:"flex", gap:7 }}>
+            <input autoFocus value={roleInp} onChange={e=>setRoleInp(e.target.value)}
+              onKeyDown={e=>{ if(e.key==="Enter") addRole(); if(e.key==="Escape"){ setShowRoleInp(false); setRoleInp(""); }}}
               placeholder="역할 이름 입력 후 Enter"
-              style={{ flex: 1, padding: "7px 11px", background: T.surface, border: `1px solid ${T.accent}`, borderRadius: 8, color: T.text, fontSize: 12, outline: "none", fontFamily: "inherit" }} />
-            <button onClick={addRole} style={{ padding: "7px 14px", background: T.accent, border: "none", borderRadius: 8, color: "#fff", fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>추가</button>
-            <button onClick={() => { setShowRoleInp(false); setRoleInp(""); }} style={{ padding: "7px 11px", background: T.surface, border: `1px solid ${T.border2}`, borderRadius: 8, color: T.textSub, fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>취소</button>
+              style={{ flex:1, padding:"7px 11px", background:T.surface, border:`1px solid ${T.accent}`, borderRadius:8, color:T.text, fontSize:12, outline:"none", fontFamily:"inherit" }} />
+            <button onClick={addRole} style={{ padding:"7px 14px", background:T.accent, border:"none", borderRadius:8, color:"#fff", fontSize:12, fontWeight:700, cursor:"pointer", fontFamily:"inherit" }}>추가</button>
+            <button onClick={()=>{ setShowRoleInp(false); setRoleInp(""); }} style={{ padding:"7px 11px", background:T.surface, border:`1px solid ${T.border2}`, borderRadius:8, color:T.textSub, fontSize:12, cursor:"pointer", fontFamily:"inherit" }}>취소</button>
           </div>
         ) : (
-          <button onClick={() => setShowRoleInp(true)} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "5px 12px", background: T.surface, border: `1px dashed ${T.border2}`, borderRadius: 100, color: T.textMuted, fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>
-            <SVG d={I.plus} size={11} /> 역할 추가
+          <button onClick={()=>setShowRoleInp(true)} style={{ display:"inline-flex", alignItems:"center", gap:6, padding:"5px 12px", background:T.surface, border:`1px dashed ${T.border2}`, borderRadius:100, color:T.textMuted, fontSize:12, cursor:"pointer", fontFamily:"inherit" }}>
+            <SVG d={I.plus} size={11}/> 역할 추가
           </button>
         )}
       </div>
 
+      {/* AI 작업량·난이도 추천 */}
+      <div style={{ marginBottom:20 }}>
+        <button onClick={getAiWorkload} disabled={aiLoading||!roles.length}
+          style={{ display:"flex", alignItems:"center", gap:8, padding:"9px 18px", background:aiLoading?T.border2:`${T.accent}15`, border:`1px solid ${T.accent}44`, borderRadius:9, color:aiLoading?T.textMuted:T.accent, fontSize:12, fontWeight:700, cursor:aiLoading?"default":"pointer", fontFamily:"inherit" }}>
+          {aiLoading ? "🤖 분석 중..." : "🤖 AI 역할별 작업량·난이도 추천"}
+        </button>
+        {aiWorkload && aiWorkload.length > 0 && (
+          <div style={{ marginTop:10, display:"flex", flexWrap:"wrap", gap:8 }}>
+            {aiWorkload.map((r,i) => {
+              const wColor = r.workload==="상"?T.danger:r.workload==="중"?T.warn:T.success;
+              const dColor = r.difficulty==="상"?T.danger:r.difficulty==="중"?T.warn:T.success;
+              return (
+                <div key={i} style={{ padding:"10px 14px", background:T.surface, border:`1px solid ${T.border}`, borderRadius:10, minWidth:160, flex:"1 1 160px" }}>
+                  <p style={{ color:T.text, fontSize:12, fontWeight:700, marginBottom:5 }}>{r.name}</p>
+                  <div style={{ display:"flex", gap:6, marginBottom:5 }}>
+                    <span style={{ fontSize:10, padding:"2px 7px", borderRadius:100, background:`${wColor}15`, color:wColor, fontWeight:700 }}>작업량 {r.workload}</span>
+                    <span style={{ fontSize:10, padding:"2px 7px", borderRadius:100, background:`${dColor}15`, color:dColor, fontWeight:700 }}>난이도 {r.difficulty}</span>
+                  </div>
+                  <p style={{ color:T.textMuted, fontSize:10, lineHeight:1.5 }}>{r.desc}</p>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* 리드/서포트 구분 안내 */}
+      <div style={{ display:"flex", gap:10, marginBottom:16 }}>
+        <div style={{ flex:1, padding:"10px 14px", background:`${T.accent}08`, border:`2px solid ${T.accent}`, borderRadius:10, display:"flex", alignItems:"center", gap:8 }}>
+          <span style={{ fontSize:18 }}>🌟</span>
+          <div>
+            <p style={{ color:T.accent, fontSize:12, fontWeight:800 }}>리드 역할</p>
+            <p style={{ color:T.textMuted, fontSize:10 }}>주도적으로 작업을 이끄는 역할 · 가중치 0.8</p>
+          </div>
+        </div>
+        <div style={{ flex:1, padding:"10px 14px", background:`${T.success}08`, border:`2px solid ${T.success}`, borderRadius:10, display:"flex", alignItems:"center", gap:8 }}>
+          <span style={{ fontSize:18 }}>🤝</span>
+          <div>
+            <p style={{ color:T.success, fontSize:12, fontWeight:800 }}>서포트 역할</p>
+            <p style={{ color:T.textMuted, fontSize:10 }}>리드를 보조하는 역할 · 가중치 0.2 (나눔)</p>
+          </div>
+        </div>
+      </div>
+
       {/* 팀원별 역할 배정 */}
-      {members.length === 0 ? <p style={{ color: T.textMuted, fontSize: 13 }}>팀원이 없습니다.</p>
+      {members.length === 0 ? <p style={{ color:T.textMuted, fontSize:13 }}>팀원이 없습니다.</p>
         : members.map(m => {
           const supCount = getSupportCount(m.id);
+          const { leadRole, supports } = getMemberRoleSummary(m.id);
+          const hasLead = !!leadRole;
           return (
-            <div key={m.id} style={{ padding: "13px 15px", background: T.surface, border: `1px solid ${T.border}`, borderRadius: 11, marginBottom: 9 }}>
-              <div style={{ display:"flex", alignItems:"center", justifyContent: "space-between", marginBottom: 12 }}>
-                <div style={{ display:"flex", alignItems:"center", gap: 7 }}>
-                  <div style={{ width: 26, height: 26, borderRadius: "50%", background: T.accent, display:"flex", alignItems:"center", justifyContent: "center", color: "#fff", fontSize: 11, fontWeight: 700 }}>{m.name[0]}</div>
-                  <span style={{ color:T.text, fontSize:13, ...SS.w700 }}>{m.name}</span>
+            <div key={m.id} style={{
+              padding:"13px 15px",
+              background:T.surface,
+              // 리드 배정 여부에 따라 테두리 색 다르게
+              border:`2px solid ${hasLead ? T.accent+"66" : T.border}`,
+              borderRadius:11,
+              marginBottom:9,
+            }}>
+              <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:12 }}>
+                <div style={{ display:"flex", alignItems:"center", gap:7 }}>
+                  {/* 아바타 — 리드면 accent, 서포트만이면 success */}
+                  <div style={{ width:28, height:28, borderRadius:"50%", background:hasLead?T.accent:T.success, display:"flex", alignItems:"center", justifyContent:"center", color:"#fff", fontSize:11, fontWeight:700, border:`2px solid ${hasLead?T.accent:T.success}` }}>
+                    {m.name[0]}
+                  </div>
+                  <div>
+                    <span style={{ color:T.text, fontSize:13, fontWeight:700 }}>{m.name}</span>
+                    {/* 현재 배정된 역할 미리보기 뱃지 */}
+                    <div style={{ display:"flex", gap:4, marginTop:2 }}>
+                      {leadRole && (
+                        <span style={{ fontSize:9, padding:"1px 6px", borderRadius:100, background:`${T.accent}18`, color:T.accent, fontWeight:700, border:`1px solid ${T.accent}44` }}>
+                          🌟 리드 · {leadRole.icon} {leadRole.name}
+                        </span>
+                      )}
+                      {supports.map((s,i) => (
+                        <span key={i} style={{ fontSize:9, padding:"1px 6px", borderRadius:100, background:`${T.success}15`, color:T.success, fontWeight:700, border:`1px solid ${T.success}44` }}>
+                          🤝 서포트 · {s.icon} {s.name}
+                        </span>
+                      ))}
+                      {!leadRole && supports.length === 0 && (
+                        <span style={{ fontSize:9, color:T.textMuted }}>역할 미배정</span>
+                      )}
+                    </div>
+                  </div>
                 </div>
-                {/* 서포트 슬롯 +/- */}
-                <div style={{ display:"flex", alignItems:"center", gap: 6 }}>
-                  <span style={{ ...SS.t10, color:T.textMuted }}>서포트 {supCount}개</span>
-                  <button onClick={() => removeSupport(m.id)} disabled={supCount <= 0}
-                    style={{ width: 22, height: 22, borderRadius: 6, background: supCount > 0 ? T.surfaceHover : T.border, border: `1px solid ${T.border2}`, color: supCount > 0 ? T.textSub : T.textMuted, fontSize: 14, cursor: supCount > 0 ? "pointer" : "default", display:"flex", alignItems:"center", justifyContent: "center", fontFamily: "inherit" }}>−</button>
-                  <button onClick={() => addSupport(m.id)}
-                    style={{ width: 22, height: 22, borderRadius: 6, background: T.surfaceHover, border: `1px solid ${T.border2}`, color: T.textSub, fontSize: 14, cursor: "pointer", display:"flex", alignItems:"center", justifyContent: "center", fontFamily: "inherit" }}>+</button>
+                <div style={{ display:"flex", alignItems:"center", gap:6 }}>
+                  <span style={{ fontSize:10, color:T.textMuted }}>서포트 {supCount}개</span>
+                  <button onClick={()=>removeSupport(m.id)} disabled={supCount<=0}
+                    style={{ width:22, height:22, borderRadius:6, background:supCount>0?T.surfaceHover:T.border, border:`1px solid ${T.border2}`, color:supCount>0?T.textSub:T.textMuted, fontSize:14, cursor:supCount>0?"pointer":"default", display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"inherit" }}>−</button>
+                  <button onClick={()=>addSupport(m.id)}
+                    style={{ width:22, height:22, borderRadius:6, background:T.surfaceHover, border:`1px solid ${T.border2}`, color:T.textSub, fontSize:14, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"inherit" }}>+</button>
                 </div>
               </div>
 
-              {/* 리드 + 서포트 슬롯들 */}
-              <div style={{ display: "grid", gridTemplateColumns: `repeat(${Math.min(supCount + 1, 4)}, 1fr)`, gap: 8 }}>
-                {/* 리드 */}
-                <div>
-                  <label style={{ display: "block", color: T.textMuted, fontSize: 10, marginBottom: 4, fontWeight: 700 }}>🌟 리드</label>
-                  <select value={(assigns[m.id] || {}).lead || ""} onChange={e => upd(m.id, "lead", e.target.value)}
-                    style={{ width: "100%", padding: "6px 8px", background: T.surfaceHover, border: `1px solid ${T.border2}`, borderRadius: 7, color: T.text, fontSize: 11, outline: "none", fontFamily: "inherit" }}>
+              {/* 리드 + 서포트 슬롯 */}
+              <div style={{ display:"grid", gridTemplateColumns:`repeat(${Math.min(supCount+1, 4)}, 1fr)`, gap:8 }}>
+                {/* 리드 슬롯 — 강조 스타일 */}
+                <div style={{ background:`${T.accent}06`, border:`1px solid ${T.accent}33`, borderRadius:8, padding:"8px 10px" }}>
+                  <label style={{ display:"block", color:T.accent, fontSize:10, marginBottom:4, fontWeight:800 }}>🌟 리드</label>
+                  <select value={(assigns[m.id]||{}).lead||""} onChange={e=>upd(m.id,"lead",e.target.value)}
+                    style={{ width:"100%", padding:"6px 8px", background:T.surfaceHover, border:`1px solid ${T.accent}44`, borderRadius:7, color:T.text, fontSize:11, outline:"none", fontFamily:"inherit" }}>
                     <option value="">선택</option>
-                    {roles.map(r => <option key={r.id} value={r.id}>{r.icon} {r.name}</option>)}
+                    {roles.map(r=><option key={r.id} value={r.id}>{r.icon} {r.name}</option>)}
                   </select>
                 </div>
                 {/* 서포트 슬롯들 */}
-                {Array.from({ length: supCount }, (_, i) => {
-                  const key = `support${i + 1}`;
+                {Array.from({length:supCount},(_,i)=>{
+                  const key=`support${i+1}`;
                   return (
-                    <div key={key}>
-                      <label style={{ display: "block", color: T.textMuted, fontSize: 10, marginBottom: 4, fontWeight: 700 }}>🤝 서포트 {i + 1}</label>
-                      <select value={(assigns[m.id] || {})[key] || ""} onChange={e => upd(m.id, key, e.target.value)}
-                        style={{ width: "100%", padding: "6px 8px", background: T.surfaceHover, border: `1px solid ${T.border2}`, borderRadius: 7, color: T.text, fontSize: 11, outline: "none", fontFamily: "inherit" }}>
+                    <div key={key} style={{ background:`${T.success}06`, border:`1px solid ${T.success}33`, borderRadius:8, padding:"8px 10px" }}>
+                      <label style={{ display:"block", color:T.success, fontSize:10, marginBottom:4, fontWeight:700 }}>🤝 서포트 {i+1}</label>
+                      <select value={(assigns[m.id]||{})[key]||""} onChange={e=>upd(m.id,key,e.target.value)}
+                        style={{ width:"100%", padding:"6px 8px", background:T.surfaceHover, border:`1px solid ${T.success}44`, borderRadius:7, color:T.text, fontSize:11, outline:"none", fontFamily:"inherit" }}>
                         <option value="">선택</option>
-                        {roles.map(r => <option key={r.id} value={r.id}>{r.icon} {r.name}</option>)}
+                        {roles.map(r=><option key={r.id} value={r.id}>{r.icon} {r.name}</option>)}
                       </select>
                     </div>
                   );
@@ -6967,7 +7240,6 @@ function OStep5({ T, data, setData }) {
     </div>
   );
 }
-
 // ─── PROJECT SCREEN ──────────────────────────────────────
 function ProjectScreen({ T, dark, setDark, project, tab, setTab, loginName, currentAccount, onUpdate, onUpdateProject, onDeleteProject, onRegenCode, onTaskChange, onAddTask, onDeleteTask, onAddProcedure, onUpdateProcedure, onDeleteProcedure, onReorderProcedures, onFileUpload, notify, onBack, onGoHome, notifications, onClearNotif, onAddNotif, sideCollapsed, onSideCollapse, projects = [] }) {
   const isOwner = currentAccount && project.ownerAccountId === currentAccount.id;
@@ -7967,6 +8239,7 @@ function SettingsTab({ T, project, isOwner, onUpdateProject, onDeleteProject, on
   const [topic, setTopic]         = useState(project.topic || "");
   const [startDate, setStartDate] = useState(project.startDate || "");
   const [endDate, setEndDate]     = useState(project.endDate || "");
+  const [memo, setMemo]           = useState(project.memo || "");
   const [saving, setSaving]       = useState(false);
   const [confirmDel, setConfirmDel] = useState(false);
   const [copied, setCopied]       = useState(false);
@@ -8109,7 +8382,7 @@ function SettingsTab({ T, project, isOwner, onUpdateProject, onDeleteProject, on
 
   const handleSave = async () => {
     if (!name.trim()) { notify("프로젝트 이름을 입력해주세요.", "err"); return; }
-    setSaving(true); await onUpdateProject({ name: name.trim(), topic, startDate, endDate }); setSaving(false);
+    setSaving(true); await onUpdateProject({ name: name.trim(), topic, startDate, endDate, memo }); setSaving(false);
   };
   const handleCopy = () => {
     if (!project.inviteCode) return;
@@ -8135,6 +8408,14 @@ function SettingsTab({ T, project, isOwner, onUpdateProject, onDeleteProject, on
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
           {field("시작일", startDate, setStartDate, "date")}
           {field("종료일", endDate, setEndDate, "date")}
+        </div>
+        {/* 프로젝트 메모 */}
+        <div style={{ marginTop: 14 }}>
+          <label style={{ display:"block", color:T.textSub, fontSize:12, fontWeight:600, marginBottom:6 }}>📝 프로젝트 메모</label>
+          <textarea value={memo} onChange={e=>setMemo(e.target.value)} disabled={!isOwner}
+            placeholder="프로젝트 관련 메모, 주의사항, 교수님 지침 등을 자유롭게 적어두세요..."
+            rows={4}
+            style={{ width:"100%", padding:"10px 12px", background:T.surfaceHover, border:`1px solid ${T.border2}`, borderRadius:8, color:T.text, fontSize:12, outline:"none", resize:"vertical", fontFamily:"inherit", boxSizing:"border-box" }} />
         </div>
         {isOwner && <button onClick={handleSave} disabled={saving} style={{ padding: "10px 22px", background: `linear-gradient(135deg,${T.accent},${T.accentSub})`, border: "none", borderRadius: 8, color: "#fff", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", marginTop: 4 }}>{saving ? "저장 중..." : "💾 저장"}</button>}
       </div>
@@ -8481,7 +8762,6 @@ function MemberChip({ T, member, avatarColor, size=22, showStudentId=false }) {
   );
 }
 
-// ─── 기여도 계산 헬퍼 (공식: 작업기여도 × 일정 × 소통 × 품질) ────────────────
 // ─── 기여도 계산 상수 ────────────────────────────────────────────
 const WEIGHT_VALS = { 핵심: 1.4, 주요: 1.2, 보조: 0.8, 단순: 0.6 };
 const LEAD_TOTAL_WEIGHT    = 0.8; // 리드 그룹 전체 가중치 합
@@ -8515,15 +8795,14 @@ function calcContribStats(project) {
   const roleWeights = calcRoleWeights(project.members);
 
   return project.members.map((m, idx) => {
-    const roleW = roleWeights[m.id] ?? 1.0; // PDF 스펙 리드/서포트 가중치
-
+    const roleW = roleWeights[m.id] ?? 1.0;
     const allTasks = project.procedures.flatMap(p => p.tasks.filter(t => t.memberId === m.id));
-    const total   = allTasks.length;
-    const done    = allTasks.filter(t => t.status === "done").length;
-    const doing   = allTasks.filter(t => t.status === "doing").length;
+    const total = allTasks.length;
+    const done  = allTasks.filter(t => t.status === "done").length;
+    const doing = allTasks.filter(t => t.status === "doing").length;
     const overdue = allTasks.filter(t => t.status !== "done" && t.deadline && t.deadline < today).length;
 
-    // ─── 1. 활동 점수 (작업기여도) — roleW(PDF 리드/서포트 가중치) 반영 ──
+    // ─── 1. 활동 점수 (완료 작업 × 중요도 × 역할 가중치) ──────────────
     let activityRaw = 0;
     allTasks.forEach(t => {
       const taskW = WEIGHT_VALS[t.weight] || WEIGHT_VALS["보조"];
@@ -8533,70 +8812,74 @@ function calcContribStats(project) {
     });
     const activityScore = Math.round(activityRaw * 10) / 10;
 
-    // ─── 2. 일정 점수 (마감 준수율) ───────────────────────────────────
+    // ─── 2. 마감 준수율 (기한 내 완료 비율 × 10점 만점) ──────────────
     const withDeadline = allTasks.filter(t => t.deadline);
     const overdueOfDeadline = withDeadline.filter(t => t.status !== "done" && t.deadline < today).length;
     const onTimeRate = withDeadline.length > 0
-      ? Math.max(0, (withDeadline.length - overdueOfDeadline) / withDeadline.length)
-      : 1;
+      ? Math.max(0, (withDeadline.length - overdueOfDeadline) / withDeadline.length) : 1;
     const scheduleScore = Math.round(onTimeRate * 10 * 10) / 10;
-
     const deadlineGaps = allTasks
       .filter(t => t.status === "done" && t.deadline)
-      .map(t => {
-        const diffDays = Math.ceil((new Date(t.deadline) - new Date(today)) / 86400000);
-        return { title: t.title, gap: diffDays };
-      });
+      .map(t => ({ title: t.title, gap: Math.ceil((new Date(t.deadline) - new Date(today)) / 86400000) }));
 
-    // ─── 3. 소통 점수 (피드백 채택 + 댓글 참여 + 지원 업무) ─────────────
+    // ─── 3. 소통 점수 (피드백 채택×2 + 댓글×0.5 + 지원 완료×1.5) ───────
     const allProjectComments = project.procedures.flatMap(p => p.tasks).flatMap(t => t.comments || []);
     const myComments = allProjectComments.filter(c => c.author === m.name);
     const adoptedCount  = myComments.filter(c => c.adopted).length;
     const commentCount  = myComments.length;
-    // 내가 지원 완료한 작업 수 (helpDone)
     const helpDoneCount = project.procedures.flatMap(p => p.tasks)
       .filter(t => (t.helpers || []).some(h => h.memberId === m.id && h.done)).length;
     const communicationScore = Math.round((adoptedCount * 2 + commentCount * 0.5 + helpDoneCount * 1.5) * 10) / 10;
 
-    // ─── 4. 전문성 점수 — 절차 가중치 × 작업 가중치 ÷ (1+재작업) ────────
-    // PDF 스펙: 절차 가중치(교수 설정, 없으면 균등)×작업 개수로 개별 작업 가중치 계산
+    // ─── 4. 전문성 점수 (절차 가중치 × 작업 가중치 ÷ (1+재작업)) ────────
     const totalProcWeight = project.procedures.reduce((s, proc) => s + (proc.weight || 1), 0) || 1;
-    let qualityRaw = 0;
+    let expertiseRaw = 0;
     allTasks.forEach(t => {
       const proc = project.procedures.find(p => p.id === t.procedureId);
       const procW = proc ? (proc.weight || 1) / totalProcWeight : 1 / (project.procedures.length || 1);
       const taskCount = proc ? proc.tasks.length || 1 : 1;
-      const indivProcTaskW = procW / taskCount; // 개별 작업 가중치
+      const indivProcTaskW = procW / taskCount;
       const taskW = WEIGHT_VALS[t.weight] || WEIGHT_VALS["보조"];
       const rework = t.reworkCount || 0;
-      // 업무 가중치(난이도) 점수: 절차가중치×작업가중치 구간에 따라 0.25~1.0
       const combined = indivProcTaskW * taskW;
       const diffScore = combined >= 0.75 ? 1.0 : combined >= 0.5 ? 0.75 : combined >= 0.25 ? 0.5 : 0.25;
-      qualityRaw += (t.status === "done" ? diffScore : 0) / (1 + rework);
+      expertiseRaw += (t.status === "done" ? diffScore : 0) / (1 + rework);
     });
-    const qualityScore = Math.round(qualityRaw * 10) / 10;
+    const qualityScore = Math.round(expertiseRaw * 10) / 10;
 
-    // ── 종합 점수
-    const totalScore = Math.round((activityScore + scheduleScore + communicationScore + qualityScore) * 10) / 10;
+    // ─── 5. 품질 점수 = Σ[1/(1+재작업)] + 채택된 피드백 수 ───────────
+    let workQualityRaw = adoptedCount; // 채택된 피드백 수
+    allTasks.forEach(t => {
+      const rework = t.reworkCount || 0;
+      if (t.status === "done") workQualityRaw += 1 / (1 + rework);
+    });
+    const workQualityScore = Math.round(workQualityRaw * 10) / 10;
 
-    const fileCount   = allTasks.reduce((s, t) => s + (t.files || []).length, 0);
-    const shareRate   = totalAll ? Math.round(total / totalAll * 100) : 0;
+    // 재작업된 작업 목록 (기여도 상세 표시용)
+    const reworkedTasks = allTasks
+      .filter(t => (t.reworkCount || 0) > 0)
+      .map(t => ({ title: t.title, count: t.reworkCount }));
+
+    // ── 종합 점수 (5개 항목 합산)
+    const totalScore = Math.round((activityScore + scheduleScore + communicationScore + qualityScore + workQualityScore) * 10) / 10;
+
+    const fileCount  = allTasks.reduce((s, t) => s + (t.files || []).length, 0);
+    const shareRate  = totalAll ? Math.round(total / totalAll * 100) : 0;
     const completionRate = total ? Math.round(done / total * 100) : 0;
-    const avgWeight   = total > 0
-      ? allTasks.reduce((s, t) => s + (WEIGHT_VALS[t.weight] || WEIGHT_VALS["보조"]), 0) / total
-      : 0;
+    const avgWeight  = total > 0
+      ? allTasks.reduce((s, t) => s + (WEIGHT_VALS[t.weight] || WEIGHT_VALS["보조"]), 0) / total : 0;
     const totalRework = allTasks.reduce((s, t) => s + (t.reworkCount || 0), 0);
     const avatarColor = `hsl(${(idx * 57 + 200) % 360}, 60%, 52%)`;
 
     return {
       member: m, total, done, doing, overdue, commentCount, fileCount,
       completionRate, shareRate, activityScore, scheduleScore, communicationScore,
-      qualityScore, totalScore, onTimeRate: Math.round(onTimeRate * 100),
-      adoptedCount, helpDoneCount, avgWeight, totalRework, deadlineGaps, avatarColor, roleW,
+      qualityScore, workQualityScore, totalScore, onTimeRate: Math.round(onTimeRate * 100),
+      adoptedCount, helpDoneCount, avgWeight, totalRework, deadlineGaps,
+      reworkedTasks, avatarColor, roleW,
     };
   });
 }
-
 // 학생용: 규칙 기반 개선 제안 메시지
 function genAutoFeedback(s) {
   const msgs = [];
@@ -8663,6 +8946,14 @@ function genProfessorAnalysis(s, allStats) {
 function ContributionTab({ T, project, isOwner, onUpdateProject, notify }) {
   const stats = useMemo(() => calcContribStats(project), [project]);
   const maxTotal = useMemo(() => Math.max(...stats.map(s => s.totalScore), 1), [stats]);
+  // 팀 평균 계산
+  const teamAvg = useMemo(() => {
+    if (!stats.length) return {};
+    const keys = ["activityScore","scheduleScore","communicationScore","qualityScore","workQualityScore","totalScore"];
+    const avg = {};
+    keys.forEach(k => { avg[k] = Math.round(stats.reduce((s,m) => s + (m[k]||0), 0) / stats.length * 10) / 10; });
+    return avg;
+  }, [stats]);
   const [genLoading, setGenLoading] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
   const [expandedId, setExpandedId] = useState(null);
@@ -8779,13 +9070,18 @@ function ContributionTab({ T, project, isOwner, onUpdateProject, notify }) {
                     {s.overdue > 0 && <span style={{ fontSize: 10, padding: "1px 6px", borderRadius: 100, background: `${T.danger}15`, color: T.danger, fontWeight: 700 }}>⚠ 기한 초과 {s.overdue}건</span>}
                     {s.completionRate === 100 && s.total > 0 && <span style={{ fontSize: 10, padding: "1px 6px", borderRadius: 100, background: `${T.success}15`, color: T.success, fontWeight: 700 }}>✅ 전부 완료</span>}
                   </div>
-                  {/* 4개 서브 점수 인라인 */}
-                  <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-                    {[["활동", s.activityScore],["일정", s.scheduleScore],["소통", s.communicationScore],["전문성", s.qualityScore]].map(([label, val]) => (
+                  {/* 점수 인라인 + 재작업 */}
+                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+                    {[["활동", s.activityScore],["마감준수율", s.scheduleScore],["소통", s.communicationScore],["전문성", s.qualityScore],["품질", s.workQualityScore]].map(([label, val]) => (
                       <span key={label} style={{ fontSize: 10, color: T.textMuted }}>
                         {label} <strong style={{ color: T.text }}>{val}</strong>
                       </span>
                     ))}
+                    {s.totalRework > 0 && (
+                      <span style={{ fontSize: 10, padding: "1px 6px", borderRadius: 100, background: `${T.warn}15`, color: T.warn, fontWeight: 700 }}>
+                        🔄 재작업 {s.totalRework}회
+                      </span>
+                    )}
                   </div>
                 </div>
                 <div style={{ textAlign: "center", flexShrink: 0 }}>
@@ -8797,23 +9093,68 @@ function ContributionTab({ T, project, isOwner, onUpdateProject, notify }) {
 
               {isExpanded && (
                 <div style={{ padding: "0 20px 18px", borderTop: `1px solid ${T.border}` }}>
-                  {/* 4개 서브 점수 게이지 */}
+                  {/* 5개 서브 점수 게이지 + 팀 평균 대비 */}
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginTop: 14, marginBottom: 14 }}>
                     {[
-                      { label: "⚡ 활동 점수",   val: s.activityScore,       desc: `완료 ${s.done}/${s.total}개 · 역할 배율 ×${s.member.memberRoles?.lead?"1.3":s.member.memberRoles?.support1?"1.1":"1.0"}` },
-                      { label: "📅 일정 점수",   val: s.scheduleScore,       desc: `마감 준수율 ${s.onTimeRate}% (최대 10점)` },
-                      { label: "💬 소통 점수",   val: s.communicationScore,  desc: `채택 피드백 ${s.adoptedCount}건 · 댓글 ${s.commentCount}건` },
-                      { label: "🎯 전문성 점수", val: s.qualityScore,        desc: `재작업 ${s.totalRework}회 · 평균 가중치 ${s.avgWeight.toFixed(1)}` },
-                    ].map(({ label, val, desc }) => (
-                      <div key={label} style={{ background: T.surfaceHover, borderRadius: 10, padding: "12px 14px", border: `1px solid ${T.border}` }}>
-                        <div style={{ fontSize: 11, color: T.textMuted, marginBottom: 6 }}>{label}</div>
-                        <div style={{ fontSize: 20, fontWeight: 900, color: T.accent, marginBottom: 3 }}>{val}</div>
-                        <div style={{ background: T.border, borderRadius: 100, height: 4, overflow: "hidden", marginBottom: 5 }}>
-                          <div style={{ width: `${Math.min(100, val / (maxTotal * 0.4) * 100)}%`, height: "100%", background: `linear-gradient(90deg,${T.accent},${T.accentSub})`, borderRadius: 100 }} />
+                      { label: "⚡ 활동 점수",   val: s.activityScore,      avg: teamAvg.activityScore,      desc: `완료 ${s.done}/${s.total}개 · 역할 배율 ×${s.roleW?.toFixed(2)||"1.0"}` },
+                      { label: "📅 마감 준수율", val: s.scheduleScore,      avg: teamAvg.scheduleScore,      desc: `마감 준수율 ${s.onTimeRate}% (최대 10점)` },
+                      { label: "💬 소통 점수",   val: s.communicationScore, avg: teamAvg.communicationScore, desc: `채택 피드백 ${s.adoptedCount}건 · 댓글 ${s.commentCount}건 · 지원완료 ${s.helpDoneCount}건` },
+                      { label: "🎯 전문성 점수", val: s.qualityScore,       avg: teamAvg.qualityScore,       desc: `재작업 ${s.totalRework}회 · 평균 가중치 ${s.avgWeight.toFixed(1)}` },
+                      { label: "⭐ 품질 점수",   val: s.workQualityScore,   avg: teamAvg.workQualityScore,   desc: `1/(1+재작업) 합산 + 채택피드백 ${s.adoptedCount}건` },
+                    ].map(({ label, val, avg: avgVal, desc }) => {
+                      const maxVal = Math.max(val, avgVal||0, 1) * 1.2;
+                      const myPct   = Math.min(100, (val / maxVal) * 100);
+                      const avgPct  = Math.min(100, ((avgVal||0) / maxVal) * 100);
+                      const diff    = Math.round((val - (avgVal||0)) * 10) / 10;
+                      const diffColor = diff > 0 ? T.success : diff < 0 ? T.danger : T.textMuted;
+                      return (
+                        <div key={label} style={{ background: T.surfaceHover, borderRadius: 10, padding: "12px 14px", border: `1px solid ${T.border}` }}>
+                          <div style={{ fontSize: 11, color: T.textMuted, marginBottom: 5 }}>{label}</div>
+                          <div style={{ display:"flex", alignItems:"baseline", gap:6, marginBottom: 4 }}>
+                            <div style={{ fontSize: 20, fontWeight: 900, color: T.accent }}>{val}</div>
+                            {avgVal !== undefined && (
+                              <span style={{ fontSize: 10, fontWeight: 700, color: diffColor }}>
+                                {diff > 0 ? `▲ +${diff}` : diff < 0 ? `▼ ${diff}` : "= 평균"}
+                              </span>
+                            )}
+                          </div>
+                          {/* 게이지 — 팀 평균선 포함 */}
+                          <div style={{ position:"relative", background: T.border, borderRadius: 100, height: 6, overflow: "visible", marginBottom: 6 }}>
+                            {/* 내 점수 바 */}
+                            <div style={{ width: `${myPct}%`, height: "100%", background: `linear-gradient(90deg,${T.accent},${T.accentSub})`, borderRadius: 100, transition: "width .9s" }} />
+                            {/* 팀 평균 마커 */}
+                            {avgVal !== undefined && (
+                              <div style={{ position:"absolute", top:-2, left:`${avgPct}%`, width:2, height:10, background:T.warn, borderRadius:1, transform:"translateX(-50%)" }}
+                                title={`팀 평균: ${avgVal}`} />
+                            )}
+                          </div>
+                          <div style={{ display:"flex", justifyContent:"space-between", fontSize: 9, color: T.textMuted }}>
+                            <span>{desc}</span>
+                            {avgVal !== undefined && <span>팀평균 {avgVal}</span>}
+                          </div>
                         </div>
-                        <div style={{ fontSize: 10, color: T.textMuted }}>{desc}</div>
+                      );
+                    })}
+                  </div>
+
+                  {/* 재작업된 작업명 목록 — 항상 표시 */}
+                  <div style={{ marginBottom: 12 }}>
+                    <p style={{ color: T.warn, fontSize: 11, fontWeight: 700, marginBottom: 6 }}>🔄 재작업 내역</p>
+                    {s.reworkedTasks?.length > 0 ? (
+                      <div style={{ display:"flex", flexDirection:"column", gap: 4 }}>
+                        {s.reworkedTasks.map((r, i) => (
+                          <div key={i} style={{ display:"flex", alignItems:"center", gap: 8, padding: "6px 10px", background: `${T.warn}08`, border: `1px solid ${T.warn}33`, borderRadius: 7 }}>
+                            <span style={{ fontSize: 13, flexShrink: 0 }}>🔄</span>
+                            <span style={{ fontSize: 11, flex: 1, color: T.text }}>{r.title}</span>
+                            <span style={{ fontSize: 10, fontWeight: 700, color: T.warn, flexShrink: 0, padding:"1px 7px", borderRadius:100, background:`${T.warn}15` }}>
+                              {r.count}회 재작업
+                            </span>
+                          </div>
+                        ))}
                       </div>
-                    ))}
+                    ) : (
+                      <p style={{ fontSize: 11, color: T.success, padding: "5px 10px", background: `${T.success}08`, border:`1px solid ${T.success}22`, borderRadius: 7 }}>✅ 재작업 없음</p>
+                    )}
                   </div>
 
                   {/* 마감 기한 준수 상세 (이시현 PDF 반영) */}
@@ -8910,6 +9251,13 @@ function ProfessorShareView({ T, token }) {
 
   const stats = calcContribStats(project);
   const maxScore = Math.max(...stats.map(s => s.totalScore), 1);
+  const teamAvg  = useMemo(() => {
+    if (!stats.length) return {};
+    const keys = ["activityScore","scheduleScore","communicationScore","qualityScore","workQualityScore","totalScore"];
+    const avg = {};
+    keys.forEach(k => { avg[k] = Math.round(stats.reduce((s,m) => s+(m[k]||0), 0) / stats.length * 10) / 10; });
+    return avg;
+  }, [stats]);
   const total = project.procedures.reduce((a,s)=>a+s.tasks.length,0);
   const done  = project.procedures.reduce((a,s)=>a+s.tasks.filter(t=>t.status==="done").length,0);
   const pct   = total ? Math.round(done/total*100) : 0;
@@ -8986,7 +9334,7 @@ function ProfessorShareView({ T, token }) {
                     {s.completionRate===100&&s.total>0 && <span style={{ fontSize:10, padding:"1px 7px", borderRadius:100, background:`${T.success}15`, color:T.success, fontWeight:700 }}>✅ 전부 완료</span>}
                   </div>
                   <div style={{ display:"flex", gap:10, marginTop:2 }}>
-                    {[["활동",s.activityScore],["일정",s.scheduleScore],["소통",s.communicationScore],["전문성",s.qualityScore]].map(([l,v])=>(
+                    {[["활동",s.activityScore],["마감준수율",s.scheduleScore],["소통",s.communicationScore],["전문성",s.qualityScore],["품질",s.workQualityScore]].map(([l,v])=>(
                       <span key={l} style={{ ...SS.t10, color:T.textMuted }}>{l} <strong style={{ color:T.text }}>{v}</strong></span>
                     ))}
                   </div>
@@ -9029,7 +9377,7 @@ function ProfessorShareView({ T, token }) {
                       {s.completionRate===100&&s.total>0 && <span style={{ fontSize:10, padding:"1px 6px", borderRadius:100, background:`${T.success}15`, color:T.success, fontWeight:700 }}>✅ 전부 완료</span>}
                     </div>
                     <div style={{ display:"flex", gap:12 }}>
-                      {[["활동",s.activityScore],["일정",s.scheduleScore],["소통",s.communicationScore],["전문성",s.qualityScore]].map(([l,v])=>(
+                      {[["활동",s.activityScore],["마감준수율",s.scheduleScore],["소통",s.communicationScore],["전문성",s.qualityScore],["품질",s.workQualityScore]].map(([l,v])=>(
                         <span key={l} style={{ ...SS.t11, color:T.textMuted }}>{l} <strong style={{ color:T.text }}>{v}</strong></span>
                       ))}
                     </div>
@@ -9043,24 +9391,64 @@ function ProfessorShareView({ T, token }) {
 
                 {isExpanded && (
                   <div style={{ padding:"0 20px 20px", borderTop:`1px solid ${T.border}` }}>
-                    {/* 4개 점수 게이지 */}
+                    {/* 5개 점수 게이지 + 팀 평균 대비 */}
                     <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginTop:16, marginBottom:14 }}>
                       {[
-                        { label:"⚡ 활동 점수",   val:s.activityScore,      desc:`완료 ${s.done}/${s.total}개 · 역할 배율 ×${mr.lead?"1.3":mr.support1?"1.1":"1.0"}` },
-                        { label:"📅 일정 점수",   val:s.scheduleScore,      desc:`마감 준수율 ${s.onTimeRate}% (최대 10점)` },
-                        { label:"💬 소통 점수",   val:s.communicationScore, desc:`채택 피드백 ${s.adoptedCount}건 · 댓글 ${s.commentCount}건` },
-                        { label:"🎯 전문성 점수", val:s.qualityScore,       desc:`재작업 ${s.totalRework}회 · 평균 가중치 ${s.avgWeight.toFixed(1)}` },
-                      ].map(({ label, val, desc }) => (
-                        <div key={label} style={{ background:T.surfaceHover, borderRadius:10, padding:"12px 14px", border:`1px solid ${T.border}` }}>
-                          <div style={{ fontSize:11, color:T.textMuted, marginBottom:5 }}>{label}</div>
-                          <div style={{ fontSize:22, fontWeight:900, color:T.accent, marginBottom:4 }}>{val}</div>
-                          <div style={{ background:T.border, borderRadius:100, height:4, overflow:"hidden", marginBottom:5 }}>
-                            <div style={{ width:`${Math.min(100, val/(maxScore*0.4)*100)}%`, height:"100%", background:`linear-gradient(90deg,${T.accent},${T.accentSub})`, borderRadius:100 }} />
+                        { label:"⚡ 활동 점수",   val:s.activityScore,      avg:teamAvg.activityScore,      desc:`완료 ${s.done}/${s.total}개 · 역할 배율 ×${s.roleW?.toFixed(2)||"1.0"}` },
+                        { label:"📅 마감 준수율", val:s.scheduleScore,      avg:teamAvg.scheduleScore,      desc:`마감 준수율 ${s.onTimeRate}% (최대 10점)` },
+                        { label:"💬 소통 점수",   val:s.communicationScore, avg:teamAvg.communicationScore, desc:`채택 피드백 ${s.adoptedCount}건 · 댓글 ${s.commentCount}건` },
+                        { label:"🎯 전문성 점수", val:s.qualityScore,       avg:teamAvg.qualityScore,       desc:`재작업 ${s.totalRework}회 · 가중치 ${s.avgWeight.toFixed(1)}` },
+                        { label:"⭐ 품질 점수",   val:s.workQualityScore,   avg:teamAvg.workQualityScore,   desc:`1/(1+재작업) 합산 + 채택피드백 ${s.adoptedCount}건` },
+                      ].map(({ label, val, avg: avgVal, desc }) => {
+                        const maxVal = Math.max(val, avgVal||0, 1) * 1.2;
+                        const myPct  = Math.min(100, (val / maxVal) * 100);
+                        const avgPct = Math.min(100, ((avgVal||0) / maxVal) * 100);
+                        const diff   = Math.round((val - (avgVal||0)) * 10) / 10;
+                        const diffColor = diff > 0 ? T.success : diff < 0 ? T.danger : T.textMuted;
+                        return (
+                          <div key={label} style={{ background:T.surfaceHover, borderRadius:10, padding:"12px 14px", border:`1px solid ${T.border}` }}>
+                            <div style={{ fontSize:11, color:T.textMuted, marginBottom:5 }}>{label}</div>
+                            <div style={{ display:"flex", alignItems:"baseline", gap:6, marginBottom:4 }}>
+                              <div style={{ fontSize:22, fontWeight:900, color:T.accent }}>{val}</div>
+                              {avgVal !== undefined && (
+                                <span style={{ fontSize:10, fontWeight:700, color:diffColor }}>
+                                  {diff > 0 ? `▲ +${diff}` : diff < 0 ? `▼ ${diff}` : "= 평균"}
+                                </span>
+                              )}
+                            </div>
+                            <div style={{ position:"relative", background:T.border, borderRadius:100, height:5, overflow:"visible", marginBottom:5 }}>
+                              <div style={{ width:`${myPct}%`, height:"100%", background:`linear-gradient(90deg,${T.accent},${T.accentSub})`, borderRadius:100 }} />
+                              {avgVal !== undefined && (
+                                <div style={{ position:"absolute", top:-2, left:`${avgPct}%`, width:2, height:9, background:T.warn, borderRadius:1, transform:"translateX(-50%)" }}
+                                  title={`팀 평균: ${avgVal}`} />
+                              )}
+                            </div>
+                            <div style={{ display:"flex", justifyContent:"space-between", ...SS.t10, color:T.textMuted }}>
+                              <span>{desc}</span>
+                              {avgVal !== undefined && <span>팀평균 {avgVal}</span>}
+                            </div>
                           </div>
-                          <div style={{ ...SS.t10, color:T.textMuted }}>{desc}</div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
+
+                    {/* 재작업된 작업명 목록 */}
+                    {s.reworkedTasks?.length > 0 && (
+                      <div style={{ marginBottom:12 }}>
+                        <p style={{ color:T.warn, fontSize:11, fontWeight:700, marginBottom:6 }}>🔄 재작업 발생 작업</p>
+                        <div style={{ display:"flex", flexDirection:"column", gap:4 }}>
+                          {s.reworkedTasks.map((r,i)=>(
+                            <div key={i} style={{ display:"flex", alignItems:"center", gap:8, padding:"6px 10px", background:`${T.warn}08`, border:`1px solid ${T.warn}33`, borderRadius:7 }}>
+                              <span style={{ fontSize:13, flexShrink:0 }}>🔄</span>
+                              <span style={{ fontSize:11, flex:1, color:T.text }}>{r.title}</span>
+                              <span style={{ fontSize:10, fontWeight:700, color:T.warn, flexShrink:0, padding:"1px 7px", borderRadius:100, background:`${T.warn}15` }}>
+                                {r.count}회 재작업
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
 
                     {/* 마감 준수 내역 */}
                     {s.deadlineGaps.length > 0 && (
@@ -9154,7 +9542,7 @@ function ProfessorShareView({ T, token }) {
             </table>
           </div>
           <p style={{ color:T.textMuted, fontSize:10, marginTop:12 }}>
-            * 활동=작업완료×중요도×역할가중치(리드0.8÷리드수, 서포트0.2÷서포트수) · 일정=마감준수율(10점 만점) · 소통=피드백채택×2+댓글×0.5+지원완료×1.5 · 전문성=절차가중치×작업가중치÷(1+재작업)
+            * 활동=완료작업×중요도×역할가중치 · 마감준수율=기한내완료÷전체(10점) · 소통=피드백채택×2+댓글×0.5+지원완료×1.5 · 전문성=절차가중치×작업가중치÷(1+재작업) · 품질=Σ[1/(1+재작업)]+채택피드백수
           </p>
         </div>
 
@@ -10038,11 +10426,24 @@ function TaskCard({ T, task, members, onClick, onChange, onDelete, isOwner = fal
       {/* 메타 행 */}
       <div style={{ display:"flex", alignItems:"center", gap: 5, flexWrap: "wrap" }}>
         {isLocked && <span style={{ fontSize: 9, padding: "1px 5px", borderRadius: 100, background: `${T.warn}15`, color: T.warn, fontWeight: 700 }}>🔒 잠금</span>}
-        {task.memberId && (
-          <span style={{ fontSize: 9, padding: "1px 5px", borderRadius: 100, background: `${T.accent}15`, color: T.accent, fontWeight: 600 }}>
-            {members.find(m => m.id === task.memberId)?.name || "미할당"}
-          </span>
-        )}
+        {task.memberId && (() => {
+          const member = members.find(m => m.id === task.memberId);
+          const mr = member?.memberRoles || {};
+          const isLead = !!mr.lead;
+          const hasRole = !!(mr.lead || mr.support1 || mr.support2);
+          return (
+            <>
+              <span style={{ fontSize: 9, padding: "1px 5px", borderRadius: 100, background: `${T.accent}15`, color: T.accent, fontWeight: 600 }}>
+                {member?.name || "미할당"}
+              </span>
+              {hasRole && (
+                <span style={{ fontSize: 9, padding: "1px 5px", borderRadius: 100, background: isLead ? `${T.accent}18` : `${T.success}15`, color: isLead ? T.accent : T.success, fontWeight: 700, border: `1px solid ${isLead ? T.accent : T.success}33` }}>
+                  {isLead ? "🌟 리드" : "🤝 서포트"}
+                </span>
+              )}
+            </>
+          );
+        })()}
         {task.deadline && (
           <span style={{ fontSize: 9, padding: "1px 5px", borderRadius: 100, background: isOverdue ? `${T.danger}15` : `${T.warn}12`, color: isOverdue ? T.danger : T.warn, fontWeight: 600 }}>
             📅 {task.deadline}
